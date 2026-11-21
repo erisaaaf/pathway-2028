@@ -8,15 +8,20 @@ export interface SendResult {
   providerMessageId?: string;
   permanent?: boolean; // do not retry (bounce, invalid recipient, gone subscription)
   error?: string;
+  simulated?: boolean; // console mode: logged only, NOT delivered — recorded as "skipped", never "sent"
 }
 
-/** Email adapter: Resend over HTTPS, or console logging in development (no external calls). */
+/**
+ * Email adapter: Resend over HTTPS, or explicit console mode for development.
+ * A missing key with EMAIL_PROVIDER=resend is a real, permanent failure — never a silent success.
+ */
 export async function sendEmail(to: string, subject: string, html: string, text: string, unsubscribeUrl?: string): Promise<SendResult> {
   const env = serverEnv();
-  if (env.EMAIL_PROVIDER === "console" || !env.RESEND_API_KEY) {
-    logger.info("email_console_delivery", { subjectLength: subject.length, bytes: html.length });
-    return { ok: true, providerMessageId: `console-${crypto.randomUUID()}` };
+  if (env.EMAIL_PROVIDER === "console") {
+    logger.info("email_console_not_delivered", { subjectLength: subject.length, bytes: html.length });
+    return { ok: true, simulated: true, providerMessageId: `console-${crypto.randomUUID()}` };
   }
+  if (!env.RESEND_API_KEY) return { ok: false, permanent: true, error: "RESEND_API_KEY is not configured" };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

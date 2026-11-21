@@ -247,7 +247,11 @@ export async function dispatchPending(opts: { onlyReportId?: string; now?: Date 
       }
     }
     const attempts = d.attempts + 1;
-    if (result.ok) {
+    if (result.ok && "simulated" in result && result.simulated) {
+      // Console mode: honestly recorded as not delivered.
+      await svc.from("notification_deliveries").update({ state: "skipped", attempts, provider_message_id: result.providerMessageId ?? null, last_error: "console mode: logged, not delivered" }).eq("id", d.id);
+      stats.suppressed++;
+    } else if (result.ok) {
       await svc.from("notification_deliveries").update({ state: "sent", attempts, sent_at: now.toISOString(), provider_message_id: result.providerMessageId ?? null, last_error: null }).eq("id", d.id);
       if (d.weekly_report_id) await svc.from("weekly_reports").update({ delivery_status: "sent" }).eq("id", d.weekly_report_id);
       stats.sent++;
