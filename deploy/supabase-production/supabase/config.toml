@@ -5,3 +5,14 @@ project_id = "pathway-2028"
 [auth]
 site_url = "https://pathway-2028-zeta.vercel.app"
 additional_redirect_urls = ["https://pathway-2028-zeta.vercel.app/auth/callback"]
+
+# Auth emails (magic links) through Resend's free SMTP relay. The password is read from the
+# RESEND_API_KEY environment variable at push time and is never stored in this file.
+[auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "onboarding@resend.dev"
+sender_name = "Pathway 2028"
