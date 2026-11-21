@@ -1,0 +1,7 @@
+# Production-only Supabase settings. Declares ONLY what production needs to differ;
+# everything not declared here is left unchanged by `supabase config push`.
+project_id = "pathway-2028"
+
+[auth]
+site_url = "https://pathway-2028-zeta.vercel.app"
+additional_redirect_urls = ["https://pathway-2028-zeta.vercel.app/auth/callback"]
