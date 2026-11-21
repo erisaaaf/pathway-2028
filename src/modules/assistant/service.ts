@@ -1,15 +1,12 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { serverEnv } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { loadProfileBundle } from "@/modules/profile/service";
 import { todayIn } from "@/modules/shared/dates";
-import { AssistantReply, enforceGrounding } from "./contract";
+import { enforceGrounding } from "./contract";
+import { getProvider } from "./providers";
+export { AssistantUnavailable } from "./providers";
 import { profileContext, retrieve } from "./retrieval";
-
-export class AssistantUnavailable extends Error {}
 
 // Stable system prompt (cache-friendly: no timestamps or per-user data here).
 const SYSTEM = `You are the Pathway 2028 study-abroad assistant: a bilingual (English/Albanian) planning companion for a high-school student preparing for undergraduate study abroad and pre-university opportunities.
@@ -34,20 +31,12 @@ Student support:
 - If the student shares a new fact about themselves, put it in profile_update_suggestions instead of assuming it is saved.
 - Reply in the language the student writes in (sq for Albanian, en for English). Keep official names, titles, URLs and quoted requirements in their original wording.`;
 
-let client: Anthropic | null = null;
-function anthropic() {
-  const key = serverEnv().ANTHROPIC_API_KEY;
-  if (!key) throw new AssistantUnavailable("ANTHROPIC_API_KEY is not configured");
-  client ??= new Anthropic({ apiKey: key, maxRetries: 2, timeout: 90_000 });
-  return client;
-}
-
 export function detectLanguage(text: string): "en" | "sq" {
   return /[ëç]|\b(dhe|për|një|është|cila|bursë|bursat|universitet|mund|muj|kam|jam|si|ku|kur)\b/i.test(text) ? "sq" : "en";
 }
 
 export async function answer(supabase: SupabaseClient, userId: string, conversationId: string, question: string) {
-  const env = serverEnv();
+  const provider = getProvider(); // throws AssistantUnavailable before any work if unconfigured
   const bundle = await loadProfileBundle(supabase, userId);
   const today = todayIn(bundle.preferences.timezone ?? "Europe/Pristina");
   const records = await retrieve(supabase, userId, question, bundle);
@@ -60,25 +49,15 @@ export async function answer(supabase: SupabaseClient, userId: string, conversat
 ${records.length ? JSON.stringify(records) : "[] (no matching records in the catalogue)"}
 </records>`;
 
-  const messages: Anthropic.Beta.BetaMessageParam[] = [
+  const result = await provider.generate(SYSTEM, [
     ...prior.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
-    { role: "user", content: [{ type: "text", text: context }, { type: "text", text: question }] },
-  ];
+    { role: "user" as const, content: `${context}
 
-  const response = await anthropic().beta.messages.parse({
-    model: env.AI_MODEL,
-    max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    thinking: { type: "adaptive" },
-    output_config: { effort: "medium", format: betaZodOutputFormat(AssistantReply) },
-    system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-    messages,
-  });
-
-  const meta = { model: response.model, stop_reason: response.stop_reason, usage: { input: response.usage.input_tokens, output: response.usage.output_tokens, cache_read: response.usage.cache_read_input_tokens }, records: records.length };
-  if (response.stop_reason === "refusal" || !response.parsed_output) {
-    logger.warn("assistant_no_structured_output", { stop: response.stop_reason });
+${question}` },
+  ]);
+  const meta = { ...result.meta, records: records.length };
+  if (result.refused || !result.reply) {
+    logger.warn("assistant_no_structured_output", { provider: provider.name, refused: result.refused });
     const lang = detectLanguage(question);
     return {
       reply: {
@@ -88,7 +67,7 @@ ${records.length ? JSON.stringify(records) : "[] (no matching records in the cat
       meta,
     };
   }
-  const grounded = enforceGrounding(response.parsed_output, records);
+  const grounded = enforceGrounding(result.reply, records);
   if (grounded.dropped_citations) logger.warn("assistant_dropped_citations", { count: grounded.dropped_citations });
   return { reply: grounded, meta };
 }

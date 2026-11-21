@@ -84,6 +84,7 @@ export function extractAgeRule(text: string): ExtractedClaims["ageRule"] {
 export function extractCategory(text: string): OpportunityCategory | null {
   const t = text.toLowerCase();
   const table: Array<[RegExp, OpportunityCategory]> = [
+    [/conference|forum|summit/, "youth_conference"],
     [/hackathon/, "hackathon"],
     [/olympiad/, "olympiad"],
     [/coding (?:contest|competition|challenge)|programming (?:contest|competition)/, "coding_competition"],
@@ -96,7 +97,6 @@ export function extractCategory(text: string): OpportunityCategory | null {
     [/space|aerospace|aviation|rocket/, "aerospace"],
     [/leadership|ambassador/, "leadership"],
     [/volunteer/, "volunteering"],
-    [/conference|forum|summit/, "youth_conference"],
     [/mentorship|mentoring/, "mentorship"],
     [/certificat/, "certification"],
   ];

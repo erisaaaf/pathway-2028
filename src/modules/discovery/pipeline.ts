@@ -89,9 +89,23 @@ async function fetchRobots(fetcher: Fetcher, base: string): Promise<string | nul
   return res.text();
 }
 
+/**
+ * Relevance gate: official feeds mix calls with templates, guides, reports and news. Only
+ * entries that look like an opportunity (a call, programme, scholarship, competition…) and are
+ * not a supporting document become catalogue candidates; the rest are counted as rejected.
+ */
+const DOCUMENT_TITLE = /\b(template|application form|guide|guidelines|factsheet|fact sheet|report|annual work programme|quality standards|handbook|webinar recording|evaluation|statistics|corrigendum|frequently asked questions|faq)\b/i;
+const OPPORTUNITY_TEXT = /\b(call for|calls?|scholarships?|fellowships?|grants?|bursa|bursë|stipend|summer school|camp|exchange|internships?|traineeships?|competition|olympiad|hackathon|volunteer\w*|mobility|programme|program|youth|razpis\w*|natečaj\w*|apply|deadline|joint masters?)\b/i;
+
+export function isOpportunityLike(title: string, summary: string): boolean {
+  if (DOCUMENT_TITLE.test(title)) return false;
+  return OPPORTUNITY_TEXT.test(`${title} ${summary}`);
+}
+
 export function toCandidate(entry: FeedEntry, source: SourceRecord): CandidateRecord | null {
   const url = canonicalizeUrl(entry.link);
   if (!url || !entry.title) return null;
+  if (!isOpportunityLike(entry.title, entry.summary)) return null;
   const text = `${entry.title}. ${entry.summary}`;
   const claims = extractClaims(text);
   const deadline = claims.deadline?.value ?? null;

@@ -1,6 +1,7 @@
 import { pageContext } from "@/lib/page";
 import { PageHeader, Notice } from "@/components/ui";
 import { Chat } from "./chat";
+import { assistantConfigured } from "@/modules/assistant/providers";
 
 export const metadata = { title: "AI Assistant" };
 
@@ -12,7 +13,7 @@ export default async function Assistant({ searchParams }: { searchParams: Promis
   const { data: messages } = active
     ? await supabase.from("assistant_messages").select("id, role, content, structured, created_at").eq("conversation_id", active).order("created_at")
     : { data: [] };
-  const configured = Boolean(process.env.ANTHROPIC_API_KEY);
+  const configured = assistantConfigured();
   return (
     <>
       <PageHeader title={t.assistant.title} subtitle={t.assistant.subtitle} />

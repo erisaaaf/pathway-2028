@@ -172,3 +172,14 @@ describe("ingestion pipeline", () => {
     expect([...repo.items.values()][0]?.status).toBe("needs_review");
   });
 });
+
+import { isOpportunityLike } from "@/modules/discovery/pipeline";
+describe("feed relevance gate", () => {
+  it("rejects supporting documents and keeps calls", () => {
+    expect(isOpportunityLike("2027 template application form: Small-scale partnerships in youth (KA210-YOU)", "")).toBe(false);
+    expect(isOpportunityLike("Erasmus quality standards for mobility and volunteering projects", "")).toBe(false);
+    expect(isOpportunityLike("Erasmus Mundus Joint Masters", "Call for proposals, deadline 16 February 2027")).toBe(true);
+    expect(isOpportunityLike("Razpis za Erasmus+ 2027", "")).toBe(true);
+    expect(isOpportunityLike("Commissioner visits Brussels", "Press statement")).toBe(false);
+  });
+});
