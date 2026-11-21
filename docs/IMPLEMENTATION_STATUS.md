@@ -4,6 +4,9 @@ Legend: ✅ implemented and covered by passing automated tests · 🟢 implement
 
 > Why 🟢 instead of ✅ for many features: no Supabase project or Docker daemon was available in this session, so pages and API handlers were compiled, type-checked and smoke-tested (setup redirect, health, cron auth, security headers) but not driven through a live database. The SQL (schema, RLS, triggers, functions) **was** executed against real Postgres in tests.
 
+## Production — 21 Nov 2026
+Deployed to https://pathway-2028-zeta.vercel.app (Vercel Hobby + Supabase Free). Verified: health/DB ok, auth redirects, cron auth (401/401/200), security headers, real ingestion (Erasmus+ 3 + CMEPIUS 2 records, all needs_review, 0 auto-verified), schema/RLS (46 tables, 0 without RLS), no dev data. Browser E2E 16/16 locally incl. WCAG 2.2 AA axe. Pending owner actions: Resend key (email), first sign-in, optional GitHub scheduler secrets. AI assistant off by owner decision.
+
 ## Local integration run — 21 Nov 2026
 Local Supabase (Docker) started, 3 migrations applied, schema verified (46 tables, 0 without RLS, 86 policies, private bucket, sources disabled). `npm run test:acceptance`: **59/59 passed** against the running app, covering all 15 pages, profile init/edit, timezone handling, US exclusion, saved items, idempotent applications, tasks, status transitions, cross-user isolation over HTTP, the full document upload/confirm/download/delete flow including a disguised-file rejection, roadmap, digest preview and test send, cron auth, admin denial, CSRF and export. No server errors were logged. Items in the 🟢 rows below that these checks cover are now verified end-to-end. Not yet covered live: AI assistant (no key), push, real email, ingestion of real sources (disabled by design), and browser UI interactions (the checks were HTTP-level).
 

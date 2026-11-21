@@ -81,3 +81,20 @@ Reset local DB: `npm run db:reset` (re-applies all migrations; destroys local da
 - **Credential exposure**: rotate in provider + Vercel, redeploy, review `audit_events` and provider logs; rotating `UNSUBSCRIBE_SECRET` invalidates existing unsubscribe links.
 - **Migration failure**: stop promotion, keep logs, inspect state, write a corrective migration.
 - **Unexpected data access**: disable the endpoint/credential, preserve `audit_events`, assess scope.
+
+## P. Production (deployed 21 Nov 2026, free tiers only)
+| Item | Value |
+|---|---|
+| URL | https://pathway-2028-zeta.vercel.app |
+| Vercel project | `pathway-2028` (Hobby), deployed with `npx vercel deploy --prod` (GitHub auto-deploy not connected: Vercel account has no GitHub login connection) |
+| Supabase | project `pathway-2028`, ref `brijezskzfoambicufbx`, eu-central-1, Free plan (org "Bosser") |
+| Secrets | Vercel encrypted env (production). Local copy: `.env.production.local` (gitignored). DB password only local |
+
+**P1 Migrations:** `npx supabase db push --remote --dry-run` → review → `npx supabase db push --remote`. Never edit an applied migration.
+**P2 Auth URLs:** production-only settings live in `deploy/supabase-production/supabase/config.toml` (declares only what differs). Preview: `npx supabase config diff --workdir deploy/supabase-production --remote=brijezskzfoambicufbx`; apply with `config push`.
+**P3 Env vars:** `printf "%s" "$VALUE" | npx vercel env add NAME --environment production --force` (public values need `--type config`). Redeploy after changes.
+**P4 Scheduling:** Vercel cron `/api/internal/cron/daily` at 08:15 UTC (expiry, reminders, Sunday recap backup, change alerts, ingestion). Optional hourly: add GitHub secrets `APP_URL=https://pathway-2028-zeta.vercel.app` and `CRON_SECRET` (repo → Settings → Secrets and variables → Actions).
+**P5 Email:** add `RESEND_API_KEY` to Vercel. Supabase Auth SMTP (Dashboard → Authentication → Emails → SMTP Settings): host `smtp.resend.com`, port `465`, user `resend`, password = the Resend API key, sender `onboarding@resend.dev`, name `Pathway 2028`.
+**P6 Enabling AI later:** `AI_PROVIDER=openai_compatible`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` (or `AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY`), then redeploy. Read the provider's terms for under-18 users first.
+**P7 Smoke test:** health 200 with database ok; `/api/v1/me` 401; cron 401 without secret and 200 with it.
+**P8 Backups (Free plan has none):** `npx supabase db dump --linked -f backup-$(date +%F).sql` and `--data-only`; store privately (never in git). Download documents from Supabase Storage separately.
