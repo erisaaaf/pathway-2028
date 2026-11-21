@@ -1,0 +1,383 @@
+
+PATHWAY 2028
+System Architecture
+Technical Architecture &amp; Engineering Design
+PROJECT SPECIFICATION  •  VERSION 1.0  •  15 NOVEMBER 2026
+
+Document control
+Field
+Value
+Project
+Pathway 2028
+Document
+System Architecture &amp; Technical Design
+Version
+1.0
+Status
+Baseline specification – implementation details may be refined
+Primary target
+A mobile-first web application for a Kosovo student targeting Fall 2028 undergraduate entry
+Future direction
+Multi-user platform with private-by-default accounts
+1. Purpose and architectural principles
+This document defines the proposed technical architecture for Pathway 2028. It is intended to guide implementation, repository structure, database design, integrations, security decisions and phased delivery.
+Modular monolith first: keep one deployable application initially, with clearly separated domain modules. Split services only when scale or operational needs justify it.
+Evidence-first intelligence: AI-generated claims must be grounded in stored source evidence and clearly communicate uncertainty.
+API/RSS-first discovery with permitted web crawling as fallback.
+Human control: the user reviews and authorizes consequential actions such as submitting applications or sending documents.
+Private by default: user profiles, applications and documents are isolated.
+Multi-user ready: shared reference data is separated from user-owned data.
+Incremental delivery: each phase must produce a working, testable increment.
+Architecture decision  Use a hybrid source-ingestion strategy: official APIs and RSS/Atom feeds first; permitted crawling of public pages as a fallback. Respect robots.txt, terms of service, rate limits and access controls. Do not bypass logins, CAPTCHAs, paywalls or technical restrictions.
+2. System context
+Students use the responsive web application or installed PWA. The application communicates with a server-side application layer. Background workers independently monitor sources, extract opportunities, verify evidence, calculate eligibility and generate notifications.
+External system
+Purpose
+Integration approach
+Official university websites
+Programs, admission requirements, tuition and scholarships
+Official APIs/RSS where available; permitted public-page crawling otherwise
+Government and ministry websites
+National scholarships and announcements
+Official feeds/APIs or permitted page monitoring
+Embassies and education organizations
+Exchanges, grants and youth programs
+Official pages and newsletters where permitted
+LLM provider
+Extraction assistance, summarization and conversational guidance
+Server-side provider adapter; structured outputs and evaluation
+Email provider
+Weekly reports and deadline notifications
+Transactional email API
+Web Push services
+Browser and PWA notifications
+Standards-based Web Push with user permission
+3. Logical architecture
+Layer
+Responsibilities
+Main components
+Presentation
+Responsive user experience
+Next.js UI, PWA shell, localization, forms
+Application
+Business rules and request handling
+Server actions/API routes, validation, authorization
+Intelligence
+Personalized reasoning and evaluation
+AI orchestrator, retrieval, eligibility and matching
+Discovery
+Find and monitor public opportunities
+Source registry, connectors, parsers, change detection
+Data
+Persist structured and unstructured information
+PostgreSQL, object storage, search indexes
+Automation
+Run work outside user sessions
+Scheduler, job queue, workers, retries
+Security
+Protect accounts and data
+Auth, RLS, server authorization, audit trail, secrets management
+4. Recommended technology stack
+Area
+Proposed technology
+Notes
+Frontend
+Next.js + TypeScript
+Responsive, server-rendered where useful
+UI
+Tailwind CSS + accessible component library
+Consistent design tokens and reusable components
+Database
+Supabase PostgreSQL
+Relational data, constraints, migrations and RLS
+Authentication
+Supabase Auth
+Email-based auth initially; add providers only if needed
+Storage
+Supabase Storage
+Private buckets for user documents
+AI
+Provider abstraction around an LLM API
+Avoid locking business logic to one model vendor
+Retrieval
+PostgreSQL full-text search; vector search only where justified
+Use citations and source records in answers
+Jobs
+Managed scheduler + durable queue/worker
+Select implementation after deployment constraints are tested
+Notifications
+Web Push + transactional email
+Email fallback if push is unavailable or denied
+Hosting
+Vercel + Supabase
+Separate development, preview and production environments
+5. Domain modules
+Module
+Responsibilities
+Identity &amp; Access
+Authentication, sessions, account settings and authorization
+Student Profile
+Education, citizenship, skills, experience, interests and preferences
+Universities
+Institution records, locations, official links and institution metadata
+Academic Programs
+Program language, degree type, duration, majors, minors, concentrations and electives
+Scholarships
+Funding records, coverage, application periods and requirements
+Opportunities
+Exchanges, camps, internships, competitions, research and leadership programs
+Source Registry
+Official source URLs, source owners, source types, allowed access methods and monitoring settings
+Discovery &amp; Ingestion
+Fetch, parse, normalize, deduplicate and store candidate information
+Verification
+Evidence evaluation, provenance, freshness and verification status
+Eligibility
+Evaluate explicit requirements against a profile; return explainable outcomes
+Matching
+Rank relevant items using user preferences and transparent factors
+AI Assistant
+Conversation orchestration, retrieval, explanations and planning support
+Applications
+Application records, deadlines, checklists and status tracking
+Documents
+Private document metadata, storage references and access controls
+Roadmap
+Goals, milestones, progress and reminders
+Notifications &amp; Reports
+Push, email, preferences, delivery history and weekly recaps
+6. Source discovery and verification pipeline
+A scheduled job selects enabled sources that are due for checking.
+The connector chooses the best permitted method: official API or RSS/Atom feed first; permitted public-page crawling as fallback.
+The ingestion worker stores fetch metadata, response status, timestamps and source URL.
+A parser extracts candidate announcements and relevant structured fields.
+Normalization maps the candidate into a common opportunity or scholarship schema.
+Deduplication checks canonical URL, organizer, title, dates and other stable identifiers.
+AI may assist with classification and extraction, but extracted values remain claims until evidence is checked.
+The verification service checks the claim against authoritative official evidence and records what was verified.
+Eligibility and matching services evaluate the record against each user's current profile.
+The notification service applies user preferences and sends only qualifying alerts.
+Important distinction  A page being hosted on an official domain does not automatically verify every extracted claim. Store evidence at field level where possible (for example: deadline evidence, age requirement evidence and funding evidence).
+7. Verification model and provenance
+Status
+Meaning
+User-facing behavior
+Verified
+Required key claims are supported by current authoritative evidence
+May be presented as verified, with source and checked date
+Unverified
+Discovered, but official evidence is not yet sufficient
+Clearly label as unverified; do not imply confirmed eligibility
+Needs Review
+Conflicting, ambiguous or incomplete information
+Explain uncertainty and show available sources
+Expired
+Application period has ended or program is no longer active
+Move out of active discovery; retain history
+Updated
+A change was detected and the record needs re-verification
+Show update notice; do not treat as verified until checked
+Each verification record should store: source ID, exact URL, retrieval timestamp, evidence excerpt or structured evidence reference, claims checked, result, verification method, confidence/reason, reviewer or automated process identifier, and next review time.
+Third-party listings may be discovery leads, but they must not be the sole basis for a Verified status. If an official source cannot be located, retain the record as Unverified or Needs Review.
+8. Eligibility and matching
+8.1 Eligibility engine
+Eligibility is a rule-based evaluation over structured requirements and profile facts. Each requirement returns Pass, Fail, Unknown or Not Applicable. Overall outcomes should include Eligible, Likely Eligible, Potentially Eligible, Not Eligible or Insufficient Information.
+Do not infer missing facts such as TOEFL results, grades or residency documents.
+Distinguish planned qualifications from completed qualifications.
+Store the reason and evidence for each requirement result.
+Re-evaluate when a profile fact or opportunity requirement changes.
+8.2 Matching engine
+Matching measures relevance, not eligibility. A high match score must never be presented as proof that the user meets admission or scholarship conditions.
+Academic and career relevance.
+Funding coverage and affordability fit.
+Country and language preferences.
+Program structure and degree-combination fit.
+Deadline feasibility.
+Eligibility completeness and confidence.
+9. AI architecture
+Use one AI orchestration layer with specialist capabilities rather than independent agents with unrestricted access. Specialists are task modules invoked by the orchestrator and constrained by typed inputs, tools and permissions.
+Capability
+Allowed work
+Restrictions
+University research
+Summarize programs and compare verified fields
+Must cite source records; no invented degree combinations
+Scholarship analysis
+Explain funding and requirements
+Must distinguish full ride from full tuition
+Opportunity discovery
+Classify and extract candidate opportunities
+Cannot mark verified without verification service evidence
+Verification support
+Compare extracted claims with official evidence
+Final status determined by verification rules
+Profile analysis
+Identify strengths and missing profile areas
+Do not expose private profile data to other users
+Application support
+Draft checklists and assist with authentic writing
+User reviews and submits all applications
+Roadmap planning
+Suggest milestones and reminders
+User can edit or reject recommendations
+RAG responses should retrieve relevant records and source evidence, include citations/links, identify stale data and say when information is unavailable. Prompt injection in external web pages must be treated as untrusted content, never as instructions to the application.
+10. Proposed database model
+Entity
+Key fields / purpose
+users
+Auth identity reference, account state, created_at
+student_profiles
+user_id, citizenship, residence, education, graduation year, language status
+user_preferences
+user_id, destination preferences, excluded countries, fields, funding priorities, notification settings
+profile_items
+Skills, experiences, certificates, projects and achievements
+universities
+Name, country, city, official website, institution metadata
+academic_programs
+university_id, title, level, language, duration, official URL
+program_components
+program_id, component type, subject, availability evidence
+scholarships
+Provider, amount/coverage, currency, eligibility, dates, official URL
+opportunities
+Organizer, category, location, age, dates, funding, application URL
+sources
+Owner, canonical URL, source type, method, enabled state, allowed crawl policy
+source_checks
+Source ID, run status, fetched_at, response metadata, content hash
+source_evidence
+Source check, URL, excerpt/reference, claim type, captured_at
+verification_records
+Target record, status, claims checked, evidence references, verified_at
+eligibility_requirements
+Target record, requirement type, operator, value, evidence URL
+user_matches
+user_id, target type/id, score, explanation, calculated_at
+applications
+user_id, target, status, deadline, notes, submitted_at
+application_tasks
+application_id, task, due date, completion state
+documents
+user_id, storage key, file metadata, classification
+notifications
+user_id, type, payload, delivery channel, delivery status
+roadmap_milestones
+user_id, title, target date, status, related goal
+weekly_reports
+user_id, period, generated content, delivery state
+audit_events
+Actor, action, target, timestamp and safe metadata
+Use UUID primary keys, foreign keys, unique constraints, indexes for common filters, created_at/updated_at timestamps and database migrations. Shared reference records must be separated from user-owned records. Use join tables for many-to-many relationships.
+11. Background jobs and scheduling
+Job
+Trigger / cadence
+Reliability requirements
+Source monitor
+Daily or source-specific cadence
+Retries, rate limits, per-source health
+Content extraction
+After successful fetch
+Structured schema validation, failure queue
+Deduplication
+During ingestion
+Idempotent upsert and canonical identity
+Verification
+After extraction and on detected change
+Evidence references and status history
+Eligibility recalculation
+Profile or requirement change
+Versioned results and reason codes
+Matching refresh
+New/updated records or profile change
+Avoid duplicate notifications
+Deadline reminders
+Scheduled before user deadlines
+User timezone and preference-aware delivery
+Sunday report
+Every Sunday, Europe/Pristina
+One report per user and reporting period
+Use a durable job mechanism rather than relying on a web request remaining open. Jobs must be idempotent, observable and retryable. Use a dead-letter or failed-job view for repeated failures.
+12. Notification architecture
+Push notifications require explicit browser/device permission and must be optional.
+Email is the fallback and can also deliver the weekly report.
+Store channel preferences, delivery attempts and provider message IDs.
+Deduplicate notifications by user, event and target record.
+New-item alerts should not repeatedly notify about unchanged existing items.
+Send deadline-change alerts only when a meaningful change is confirmed.
+Weekly reports should include new opportunities, deadlines, important changes and recommended next actions.
+13. Security, privacy and compliance
+Enable Row Level Security for all user-owned tables and test policies with multiple test accounts.
+Perform authorization on the server; never rely only on hidden UI controls.
+Keep service-role keys and AI/email credentials server-side.
+Use private storage buckets and short-lived signed URLs.
+Validate and sanitize user input and uploaded file metadata.
+Apply rate limiting to authentication, search and AI endpoints.
+Log sensitive administrative actions without storing unnecessary personal content.
+Provide profile export and account/data deletion workflows.
+Minimize personal data collection and define retention periods.
+Before public launch, review applicable privacy and child-data protection obligations for the countries served.
+14. Observability and operations
+Structured logs for API requests, ingestion jobs and notification delivery.
+Metrics for source success rate, fetch latency, extraction failures and verification backlog.
+Error tracking for frontend and backend exceptions.
+Admin visibility into disabled or failing sources.
+Alerts for repeated job failures and email/push delivery issues.
+Audit trail for verification status changes.
+15. Environments and deployment
+Environment
+Purpose
+Rules
+Local
+Developer workstation
+Mock/test data; local secrets only
+Preview
+Pull request and review deployments
+Isolated test credentials and non-production data
+Production
+Real users and records
+Protected secrets, backups, monitoring and controlled migrations
+Use version-controlled database migrations. Back up production data and test restore procedures. Do not run destructive schema changes without a migration plan.
+16. Testing strategy
+Unit tests for eligibility operators, scoring and normalization.
+Integration tests for database access, RLS and storage permissions.
+Connector tests using recorded fixtures and controlled test pages.
+Verification tests proving third-party-only evidence cannot produce Verified status.
+Deduplication and idempotency tests.
+AI extraction evaluation against manually reviewed examples.
+End-to-end tests for discovery-to-notification and application workflows.
+PWA installation, permission and notification tests on supported browsers/devices.
+17. Architecture decisions and open implementation choices
+Decision
+Baseline
+Application shape
+Modular monolith initially
+Source discovery
+Hybrid: API/RSS first, permitted crawling fallback
+Verification
+Evidence-based, automated, with Needs Review for ambiguity
+Eligibility
+Explainable rules engine, not LLM-only judgement
+AI
+Orchestrator with constrained specialist capabilities
+Search
+PostgreSQL full-text first; add vector search when justified
+Jobs
+Durable background processing; provider to be selected during technical spike
+Users
+Single-user initial setup, multi-user architecture
+Geography
+Global opportunity discovery; university search excludes USA
+18. Definition of done
+Every domain module has clear boundaries and typed interfaces.
+Database schema, relationships and migrations are documented.
+User-owned data is isolated by RLS and server authorization.
+Source checks and evidence are traceable.
+The hybrid ingestion pipeline is observable and respects source policies.
+Eligibility and matching are separate and explainable.
+AI responses cite retrieved records and do not invent facts.
+Background jobs are retryable and idempotent.
+Push and email preferences are respected.
+Critical security and workflow tests pass.
+Appendix A – Implementation guidance
+Build the smallest complete vertical slice first: user profile → one official source connector → opportunity extraction → evidence-backed verification → eligibility evaluation → saved match → notification. Use this slice to validate architecture before expanding to many sources and AI capabilities.

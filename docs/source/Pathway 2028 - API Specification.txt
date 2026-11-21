@@ -1,0 +1,543 @@
+
+PATHWAY 2028
+API Specification
+Document 05  |  Backend &amp; Integration Contract
+DOCUMENT CONTROL
+DETAIL
+Version
+1.0
+Date
+21 November 2026
+Status
+Proposed baseline for implementation
+Product
+Study-abroad discovery and planning platform
+API style
+Versioned REST API; JSON over HTTPS
+Initial client
+Next.js web application / installable PWA
+Backend
+Next.js server-side layer + Supabase PostgreSQL/Auth/Storage
+Purpose
+This document defines the API contract between the Pathway 2028 user interface, backend services, database, source-ingestion pipeline, AI assistant and notification system. It specifies routes, request/response conventions, authorization, errors, pagination and core workflows.
+Architecture principle
+Start with a modular monolith. Implement endpoints as Next.js Route Handlers or equivalent server-side routes. Keep domain services separate from HTTP handlers so background jobs can reuse business logic.
+
+1. API design principles
+Base path: /api/v1. All application endpoints are versioned.
+Use HTTPS in production and JSON request/response bodies except controlled file-upload flows.
+Validate Supabase Auth sessions server-side. Never trust a browser-supplied user_id.
+Enforce authorization in server code and PostgreSQL Row Level Security (RLS).
+Validate path, query and body inputs with shared schemas (for example Zod).
+Keep endpoint naming, status codes, timestamps and pagination consistent.
+Material claims about eligibility, deadlines, tuition and funding must link to source evidence.
+AI recommendations are advisory. Submission and document sharing require explicit user confirmation.
+Use idempotency keys for retryable creates and deduplication keys for notifications/jobs.
+Attach request IDs to logs; never log secrets or sensitive document contents.
+2. System boundaries
+Component
+Responsibility
+Boundary
+PWA / Next.js UI
+Pages, forms and navigation.
+Calls /api/v1; no privileged keys.
+API / Route Handlers
+Authentication, validation, authorization, orchestration.
+Public application API.
+Domain services
+Profile, catalogue, funding, eligibility, matching, applications, assistant.
+Internal typed interfaces.
+Supabase PostgreSQL
+Persistent records, constraints, indexes and RLS.
+Server-side database access.
+Supabase Storage
+Private documents and generated files.
+Short-lived signed URLs after authorization.
+Ingestion worker
+Official-source discovery, extraction, normalization, verification.
+Internal worker interface.
+AI adapter
+Model calls, retrieval and structured outputs.
+Server-only credentials.
+Notification worker
+Email, web push and in-app delivery.
+Checks consent and preferences.
+3. Common request and response conventions
+Headers
+Header
+Rule
+Purpose
+Authorization
+Supabase session cookie or supported bearer token
+Authenticated identity.
+Content-Type
+application/json for JSON bodies
+Request format.
+Accept
+application/json
+Expected response.
+Idempotency-Key
+Required for selected create/retry operations
+Avoid duplicate side effects.
+X-Request-ID
+Optional; server generates if absent
+Log correlation.
+Success response
+{  "data": { "id": "uuid", "title": "Example record" },  "meta": { "request_id": "req_..." }}
+List response
+{  "data": [],  "meta": { "page": 1, "page_size": 20, "total": 0, "has_more": false }}
+Error response
+{  "error": {    "code": "VALIDATION_ERROR",    "message": "The request contains invalid fields.",    "field_errors": { "target_intake": ["Unsupported value."] },    "request_id": "req_..."  }}
+HTTP
+Meaning
+Typical use
+400
+Bad Request
+Malformed request or query.
+401
+Unauthorized
+Missing/invalid session.
+403
+Forbidden
+Insufficient permission.
+404
+Not Found
+Missing or inaccessible resource.
+409
+Conflict
+Duplicate or invalid state transition.
+422
+Unprocessable Entity
+Business validation failure.
+429
+Too Many Requests
+Rate limit; include Retry-After.
+500
+Internal Server Error
+Unexpected failure; hide stack trace.
+503
+Service Unavailable
+Temporary dependency outage.
+Pagination: default page_size 20, maximum 100. Use cursor pagination for large changing feeds. Allow-list filters and sorting fields; never interpolate raw client sort strings into SQL. Common filters include q, country, category, status, verification_status, deadline_before/after, instruction_language, degree_level and funding_type.
+4. Endpoint catalogue
+4.1 Authentication and account
+Method &amp; endpoint
+Purpose
+Access
+GET /auth/session
+Current session and minimal identity.
+Authenticated
+POST /auth/profile/initialize
+Create initial profile/preferences.
+Authenticated; own account
+GET /me
+Profile summary and completion state.
+Authenticated
+PATCH /me
+Update editable profile fields.
+Authenticated; own account
+GET /me/preferences
+Read discovery, language and notification preferences.
+Authenticated
+PATCH /me/preferences
+Update preferences.
+Authenticated
+POST /auth/sign-out
+End current session.
+Authenticated
+The session determines the owner. Do not accept arbitrary user_id values from the browser.
+4.2 Student profile
+Method &amp; endpoint
+Purpose
+Key fields
+GET /profile
+Profile, education, languages and profile items.
+Aggregated profile.
+PUT /profile
+Update core profile.
+School, grade, graduation date, target intake/year, citizenship, residence.
+GET /profile/education
+List education records.
+Paginated.
+POST /profile/education
+Add education record.
+Institution, country, level, dates, grading scale, average.
+PATCH /profile/education/{id}
+Update owned education record.
+Allow-listed fields.
+DELETE /profile/education/{id}
+Delete owned education record.
+204.
+GET /profile/items
+List projects, work, awards, certificates and activities.
+Filter item_type.
+POST /profile/items
+Add profile item.
+Type, title, description, issuer, dates, evidence document.
+PATCH /profile/items/{id}
+Edit profile item.
+Validated partial update.
+DELETE /profile/items/{id}
+Delete profile item.
+204.
+GET /profile/languages
+List language skills.
+Language and proficiency framework.
+POST /profile/languages
+Add language/certificate.
+Language, framework, level, certificate, score, dates.
+4.3 Universities and academic programs
+Method &amp; endpoint
+Purpose
+Key filters / response
+GET /universities
+Search universities.
+q, country, type, page, sort.
+GET /universities/{id}
+University detail and official links.
+Campuses, verification and sources.
+GET /universities/{id}/programs
+Programs at university.
+Degree, language, field, intake.
+GET /programs
+Search academic programs.
+Country, degree, field, language, tuition, duration.
+GET /programs/{id}
+Program detail.
+Degree, duration, language, tuition, components, deadlines, evidence.
+GET /programs/{id}/components
+Majors, minors, tracks and components.
+Type and formal availability.
+POST /programs/{id}/save
+Save program.
+Note and priority.
+DELETE /programs/{id}/save
+Remove saved program.
+204.
+Apply country exclusions only to university/program discovery. Do not reuse them as a global exclusion rule for opportunities.
+4.4 Scholarships and funding
+Method &amp; endpoint
+Purpose
+Key fields
+GET /scholarships
+Search awards.
+Country, degree, funding type, deadline, provider, verification.
+GET /scholarships/{id}
+Full scholarship detail.
+Eligibility, coverage, deadlines, evidence.
+GET /scholarships/{id}/coverage
+Coverage by cost component.
+Tuition, fees, housing, meals, stipend, travel, insurance, books.
+GET /scholarships/{id}/eligibility
+Published rules and user evaluation.
+Pass/Fail/Unknown/Not Applicable.
+POST /scholarships/{id}/save
+Save scholarship.
+Notes and priority.
+DELETE /scholarships/{id}/save
+Remove saved award.
+204.
+Never infer full-ride status from a title or marketing phrase. Classify funding from structured coverage as full ride, full tuition, partial or unknown.
+4.5 Worldwide opportunities
+Method &amp; endpoint
+Purpose
+Key fields
+GET /opportunities
+Search worldwide opportunities.
+Category, country, age, grade, citizenship, cost, deadline, delivery.
+GET /opportunities/{id}
+Opportunity detail.
+Provider, location, dates, eligibility, verification, evidence.
+GET /opportunities/{id}/eligibility
+Evaluate user against known rules.
+Outcome and rule explanation.
+POST /opportunities/{id}/save
+Save opportunity.
+Notes and priority.
+DELETE /opportunities/{id}/save
+Remove saved opportunity.
+204.
+Opportunity search is global. A US-based summer school or competition may appear even though US universities are excluded from university discovery.
+4.6 Eligibility and matching
+Method &amp; endpoint
+Purpose
+Notes
+POST /eligibility/evaluate
+Evaluate an item for current user.
+Body: item_type, item_id; return outcome, rule results, missing facts, evidence.
+GET /eligibility/{evaluation_id}
+Retrieve previous evaluation.
+Owner-only.
+POST /matching/recalculate
+Queue recalculation for saved/selected items.
+Rate-limited; background job if expensive.
+GET /matches
+List recommendations.
+Filter by type, score, eligibility, country, deadline.
+GET /matches/{id}
+Explain match.
+Positive factors, gaps, eligibility, score version, evidence.
+Eligibility outcomes: eligible, ineligible, needs_review, insufficient_data. Rule results: pass, fail, unknown, not_applicable. A relevance score is not a probability of admission.
+4.7 Saved items and applications
+Method &amp; endpoint
+Purpose
+Key fields
+GET /saved-items
+List saved programs, scholarships and opportunities.
+Type, priority, status.
+POST /applications
+Create application tracker record.
+Item type/id, name, planned submission date, portal URL.
+GET /applications
+List user's applications.
+Status, type, deadline.
+GET /applications/{id}
+Application with tasks and documents.
+Owner-only.
+PATCH /applications/{id}
+Update status, dates and notes.
+Validate state transitions.
+DELETE /applications/{id}
+Delete tracker record.
+Confirm intent; preserve required audit.
+POST /applications/{id}/tasks
+Add preparation task.
+Title, description, due date, task type.
+PATCH /applications/{id}/tasks/{taskId}
+Update/complete task.
+Status, due date, completed_at.
+DELETE /applications/{id}/tasks/{taskId}
+Delete task.
+204.
+4.8 Documents and storage
+Method &amp; endpoint
+Purpose
+Security
+POST /documents/upload-url
+Create short-lived signed upload URL.
+Authenticate; validate file; private bucket; random key.
+POST /documents/confirm
+Confirm upload and create metadata.
+Verify object belongs to user.
+GET /documents
+List own document metadata.
+No public storage URLs.
+GET /documents/{id}/download-url
+Issue short-lived download URL.
+Check ownership every time.
+PATCH /documents/{id}
+Update metadata.
+Owner-only.
+DELETE /documents/{id}
+Delete metadata and object.
+Owner-only; retention rules.
+Validate size, MIME type and extension server-side. Do not trust browser-provided content type. Keep storage private and consider malware scanning.
+4.9 Roadmap, notifications and reports
+Method &amp; endpoint
+Purpose
+Notes
+GET /roadmap
+Get user's milestones.
+Sort by target date/status.
+POST /roadmap/milestones
+Create milestone.
+Title, target date, category, linked application.
+PATCH /roadmap/milestones/{id}
+Update milestone.
+Owner-only.
+DELETE /roadmap/milestones/{id}
+Delete milestone.
+Owner-only.
+GET /notifications
+List in-app notifications.
+Unread filter, pagination.
+PATCH /notifications/{id}
+Mark read/unread.
+Owner-only.
+GET /reports/weekly
+List weekly recaps.
+Timezone and report period.
+GET /reports/weekly/{id}
+Read recap.
+Source links and generated time.
+PATCH /me/notification-preferences
+Update email, push and recap settings.
+Consent and quiet hours.
+Default recap schedule: Sunday in Europe/Pristina timezone, adjustable by the user. Delivery depends on explicit preferences and verified contact details.
+4.10 AI assistant
+Method &amp; endpoint
+Purpose
+Notes
+POST /assistant/conversations
+Create conversation.
+Optional title and language.
+GET /assistant/conversations
+List conversations.
+Paginated, owner-only.
+GET /assistant/conversations/{id}
+Read messages and citations.
+Owner-only.
+POST /assistant/conversations/{id}/messages
+Send message and receive answer.
+Synchronous response or job ID.
+POST /assistant/conversations/{id}/feedback
+Submit feedback.
+Helpful flag and optional reason.
+DELETE /assistant/conversations/{id}
+Delete conversation.
+Owner-only; retention policy.
+Assistant response includes message_id, content, citations, uncertainty label, suggested actions and created_at. It distinguishes confirmed facts from assumptions. External actions such as submitting applications, sending emails, sharing documents or paying fees require a separate explicit confirmation and audited workflow. The MVP assistant guides and drafts; it does not autonomously submit.
+4.11 Internal source and admin endpoints
+Method &amp; endpoint
+Purpose
+Access
+GET /admin/sources
+List registered sources and access status.
+Admin
+POST /admin/sources
+Register approved source.
+Admin
+PATCH /admin/sources/{id}
+Update source metadata/state.
+Admin
+POST /admin/ingestion-runs
+Queue source ingestion.
+Admin/service
+GET /admin/ingestion-runs/{id}
+Read run status and metrics.
+Admin/service
+POST /admin/items/{type}/{id}/verify
+Record verification with evidence.
+Verifier
+GET /admin/review-queue
+Records requiring review.
+Verifier
+POST /internal/jobs/recalculate-matches
+Queue match refresh.
+Service only
+Prefer official APIs/RSS; use permitted crawling as fallback. Respect robots.txt, terms, rate limits and access restrictions. Never bypass logins, CAPTCHAs, paywalls or technical controls.
+5. Representative contracts
+Search English-taught undergraduate programs
+GET /api/v1/programs?degree_level=undergraduate&amp;instruction_language=en&amp;country=DE&amp;page=1&amp;page_size=20
+{  "data": [{    "id": "program_uuid",    "university": {"id": "uni_uuid", "name": "Example University"},    "title": "BSc Computer Science",    "degree_level": "undergraduate",    "duration_months": 36,    "instruction_languages": ["en"],    "tuition": {"amount": null, "currency": "EUR", "period": "year", "status": "unknown"},    "verification_status": "needs_review",    "evidence": [{"label": "Official programme page", "url": "https://example.edu/programme"}]  }],  "meta": {"page": 1, "page_size": 20, "total": 1, "has_more": false}}
+Evaluate eligibility
+POST /api/v1/eligibility/evaluate{"item_type":"opportunity","item_id":"opportunity_uuid"}
+{  "data": {    "outcome": "insufficient_data",    "rules": [      {"name":"citizenship","result":"pass","evidence_id":"evidence_1"},      {"name":"age_at_deadline","result":"unknown","reason":"Provider reference date is unclear."},      {"name":"grade_level","result":"pass","evidence_id":"evidence_2"}    ],    "explanation":"Eligibility cannot be confirmed until the age rule is clarified."  }}
+Create application tracker
+POST /api/v1/applicationsIdempotency-Key: 8a2f...{  "item_type":"scholarship",  "item_id":"scholarship_uuid",  "application_name":"Example scholarship",  "planned_submission_date":"2027-02-15"}
+6. Security, privacy and rate limits
+Require authentication for personal endpoints; catalogue reads are public only if deliberately configured.
+Enable RLS on user-owned data and verify ownership for every resource ID.
+Keep service-role, AI, email and webhook secrets server-side only.
+Validate inputs, limit payload sizes, sanitize rendered content and use parameterized queries.
+Rate-limit authentication-sensitive, AI, upload, search and expensive recalculation endpoints.
+Use CSRF protections appropriate to the session model and secure production cookies.
+Use consistent 404 responses where needed to avoid exposing private-record existence.
+Minimize personal data collection, especially for minors; document retention, deletion and consent handling.
+Never include passports, transcripts, private essays or file contents in ordinary logs or analytics.
+Use HTTPS, secure headers, dependency scanning, secret rotation and access reviews.
+7. Background jobs and events
+Event/job
+Trigger
+Expected behavior
+source.ingestion.requested
+Scheduler/admin
+Fetch permitted source, normalize records, save evidence and metrics.
+catalogue.item.changed
+Material source update
+Re-verify and recalculate affected eligibility/matches.
+eligibility.recalculate.requested
+Profile or rule change
+Evaluate known rules; preserve unknown.
+matches.refresh.requested
+New item/profile change
+Recompute recommendations.
+notification.dispatch.requested
+New match/deadline/reminder
+Check consent, quiet hours and dedupe key.
+weekly_report.generate
+Weekly scheduler
+Generate recap in user's timezone.
+document.upload.confirmed
+Upload confirmation
+Validate metadata and optionally scan.
+Jobs must be retry-safe. Persist state, attempts, timestamps and terminal errors. Use bounded retries with backoff and a dead-letter/review queue. Do not run long crawls or AI workflows inside ordinary browser requests.
+8. Testing and acceptance criteria
+Contract tests validate routes, methods, schemas, status codes and error envelopes.
+Authorization tests prove users cannot access another user's profile, applications, files or conversations.
+Validation tests cover missing fields, malformed UUIDs, invalid dates, oversized payloads and unsupported enums.
+Catalogue tests prove US universities are excluded by default while US-based pre-university opportunities remain discoverable.
+Funding tests prove tuition-only awards are never classified as full ride.
+Eligibility tests prove unknown facts remain Unknown and never become Pass.
+Evidence tests prove every Verified record has authoritative evidence for material claims.
+Idempotency tests prove retries do not create duplicate applications or notifications.
+Storage tests prove private files require authorized short-lived URLs.
+AI tests prove responses cite evidence, disclose uncertainty and cannot submit externally without confirmation.
+Operational tests cover rate limits, job retries, request IDs, monitoring and dependency failures.
+9. Implementation sequence
+Milestone
+API surface
+Completion gate
+A – Core account
+Auth, /me, preferences, profile
+Profile persists securely; RLS tests pass.
+B – Discovery
+Universities, programs, scholarships, opportunities
+Search, filters, detail pages and citations work.
+C – Personalization
+Eligibility, matches, saved items
+Explainable rules; unknown preserved.
+D – Student workflow
+Applications, tasks, documents, roadmap
+Student manages preparation securely.
+E – Assistant
+Conversations, messages, citations
+Authorized context and grounded evidence.
+F – Monitoring
+Sources, ingestion, verification, reports, notifications
+Records update and notifications deduplicate.
+10. Definition of done
+Every endpoint has documented request/response schemas and authorization requirements.
+Shared validation schemas are used by API handlers and relevant forms.
+All personal-data endpoints enforce ownership and RLS.
+Catalogue endpoints expose verification status and source evidence for material claims.
+Eligibility and matching are separate services and response concepts.
+English/Albanian UI preferences are supported without translating official source evidence.
+University exclusions and worldwide opportunity discovery are separate policies.
+Long-running ingestion, AI and report tasks use durable background jobs.
+OpenAPI documentation is generated from or synchronized with implementation.
+CI runs contract, authorization, validation and critical business-rule tests.
+Appendix A – Suggested route/module organization
+Route group
+Suggested module
+/api/v1/auth, /me
+modules/identity
+/api/v1/profile
+modules/profile
+/api/v1/universities, /programs
+modules/catalogue
+/api/v1/scholarships
+modules/funding
+/api/v1/opportunities
+modules/opportunities
+/api/v1/eligibility, /matches
+modules/personalization
+/api/v1/saved-items, /applications
+modules/applications
+/api/v1/documents
+modules/documents
+/api/v1/roadmap, /notifications, /reports
+modules/engagement
+/api/v1/assistant
+modules/assistant
+/api/v1/admin, /internal
+modules/operations
+Appendix B – Suggested shared schema files
+src/lib/validation/common.ts – UUIDs, pagination, timestamps and primitives.
+src/lib/validation/profile.ts – profile, education, language and profile-item schemas.
+src/lib/validation/catalogue.ts – university/program filters.
+src/lib/validation/funding.ts – scholarship and coverage schemas.
+src/lib/validation/opportunities.ts – opportunity and eligibility schemas.
+src/lib/validation/applications.ts – application and task schemas.
+src/lib/api/errors.ts – standard API errors; src/lib/api/response.ts – response helpers.
+src/modules/*/ – domain services, repositories and route handlers.

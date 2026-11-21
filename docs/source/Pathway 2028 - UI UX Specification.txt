@@ -1,0 +1,416 @@
+
+PATHWAY 2028
+UI/UX Specification
+Product Experience, Navigation &amp; Interaction Design
+PROJECT SPECIFICATION  •  VERSION 1.0  •  15 NOVEMBER 2026
+
+Document control
+Field
+Value
+Project
+Pathway 2028
+Document
+UI/UX Specification
+Version
+1.0
+Primary platforms
+Responsive web application and installable PWA
+Initial language
+English + Albanian
+Primary user
+High-school student from Kosovo targeting Fall 2028 undergraduate entry
+Design principle
+Mobile-first, accessible, calm, trustworthy and information-dense without feeling overwhelming
+1. Product experience goals
+Make the next useful action obvious as soon as the student opens the dashboard.
+Show opportunities with transparent eligibility, funding and verification information.
+Make complex university and scholarship comparisons easy to understand.
+Keep application progress, deadlines and documents organized.
+Make the AI assistant useful without allowing it to obscure source evidence.
+Work comfortably on a phone first, while taking advantage of wider desktop layouts.
+Support English and Albanian consistently across navigation, forms, messages and reports.
+Core UX principle  Trust before visual novelty. Every opportunity card should make it easy to answer: What is it? Can I apply? What does it fund? When is the deadline? Where is the official source? When was it last checked?
+2. Design direction
+2.1 Visual identity
+Modern academic technology aesthetic: confident, clean and focused.
+Suggested base palette: deep navy, cool blue, off-white and neutral grays.
+Use one restrained accent color for important actions and status indicators.
+Avoid excessive gradients, glass effects, decorative charts and dense dashboard clutter.
+Use consistent spacing, typography, border radii and icon styles.
+2.2 Typography and layout
+Use a highly readable sans-serif typeface.
+Use clear hierarchy: page title, section heading, card title, metadata and supporting text.
+Keep body text comfortably readable on mobile.
+Use a responsive spacing scale and consistent content widths.
+Prefer cards and grouped sections over wide data tables on narrow screens.
+2.3 Accessibility
+Meet WCAG 2.2 AA as a target.
+Support keyboard navigation and visible focus states.
+Use labels and helper text for every form field.
+Never communicate status through color alone; include text and/or icons.
+Provide accessible names for icon-only controls.
+Respect reduced-motion preferences.
+Maintain sufficient contrast and touch targets.
+3. Information architecture
+Primary navigation
+Purpose
+Key destinations
+Dashboard
+Personal overview and next actions
+Overview, deadlines, recommendations, weekly report
+Universities
+Find and compare institutions/programs
+Explore, saved, compare, program details
+Scholarships
+Find funding
+Explore, saved, compare, scholarship details
+Opportunities
+Find pre-university experiences
+Explore, categories, saved, opportunity details
+AI Assistant
+Ask questions and get personalized guidance
+Chat, suggested prompts, cited results
+Applications
+Manage application workflows
+All applications, application workspace, checklist
+My Roadmap
+Plan progress toward Fall 2028
+Timeline, milestones, goals
+Documents
+Manage private application files
+Document library, upload, categories
+Notifications
+Review alerts and reports
+Inbox, preferences
+Profile &amp; Settings
+Manage identity and preferences
+Profile, academic background, interests, destinations, language, privacy
+4. Global application shell
+4.1 Desktop
+Persistent left sidebar with product mark and primary navigation.
+Top bar with global search, language selector, notification center and profile menu.
+Main content area with page title, concise context and primary action.
+Use a right-side contextual panel only when it adds value, such as filters or AI suggestions.
+4.2 Mobile
+Compact top bar with page title and notification access.
+Bottom navigation for the most frequently used destinations: Home, Explore, Saved, Assistant and Profile.
+Secondary pages accessible through a clearly labeled More menu.
+Filters open in a bottom sheet or full-screen panel.
+Cards stack vertically; comparison tables become comparison cards or horizontally scrollable only when necessary.
+4.3 Global behaviors
+Preserve search and filter state when navigating back from a detail page.
+Show loading skeletons for data-heavy pages.
+Use clear empty states with a suggested next action.
+Show inline errors near the affected field and a page-level summary for major failures.
+Confirm destructive actions such as deleting a document or application.
+Use optimistic updates only for reversible, low-risk actions.
+5. Page specifications
+5.1 Dashboard
+Purpose: give the student a useful snapshot of the journey and prioritize the next action.
+Section
+Content / behavior
+Welcome header
+Greeting, target intake (Fall 2028), profile completion indicator
+Key metrics
+Saved universities, matching scholarships, active opportunities, upcoming deadlines
+Recommended next actions
+A short prioritized list based on profile gaps and deadlines
+New opportunities
+Recently discovered items with verification and match indicators
+Deadline timeline
+Upcoming deadlines ordered by date, with urgency labels
+Application progress
+Status summary and links to active applications
+Weekly recap
+Latest Sunday report and previous report history
+Roadmap progress
+Current phase, next milestone and progress indicator
+Primary actions: Explore opportunities, review a deadline, continue an application, ask the AI assistant.
+5.2 University Explorer
+Search by university, country, city, field, program name and language of instruction.
+Filters: country/region, degree level, English-taught, tuition range, scholarship availability, program duration and institution type.
+Country scope must exclude US universities from university discovery.
+Show result count, active filters, sort control and saved-search option.
+University cards show institution name, location, relevant program count, funding indicators and official website.
+University detail page
+Overview and official institution links.
+Available English-taught bachelor's programs.
+Program duration, tuition and semester fees.
+Admission and TOEFL requirements.
+Scholarships and international applicant conditions.
+Accommodation and estimated living costs, clearly labeled as estimates where applicable.
+Save, compare and add-to-application actions.
+5.3 Program and degree-combination detail
+This view is essential because the student is interested in combinations such as Computer Science major with Aerospace Engineering minor, Aerospace Engineering major with Computer Science minor, Computer Engineering with AI minor, and a CS + Aerospace double major.
+Show the official degree title and credential awarded.
+Show major, minor, concentration, elective and double-major structures as distinct labels.
+Explain whether the combination is formally offered, individually selectable or merely possible through electives.
+Show supporting official catalog or department links.
+Display an explicit 'not confirmed' state when the structure cannot be verified.
+5.4 Scholarship Explorer
+Prioritize full-ride scholarships, then full-tuition scholarships.
+Allow partial scholarships to appear only with clear funding labels and lower priority.
+Filters: country, degree, citizenship eligibility, funding coverage, deadline, field and university.
+Cards must display coverage, eligibility summary, deadline, verification status and official source.
+Comparison view should show tuition, living costs, accommodation, stipend, travel and other covered expenses separately.
+Scholarship detail page
+Funding breakdown and exclusions.
+Eligibility checklist with Pass, Fail, Unknown and Not Applicable states.
+Application requirements and document checklist.
+Important dates and official application link.
+Source evidence and last verified timestamp.
+Save and add to application tracker.
+5.5 Opportunity Explorer
+Categories include summer schools, camps, exchanges, IT internships, aerospace/STEM programs, competitions, research, leadership and certifications.
+Filters: category, age, citizenship, country, online/in-person, funding, deadline and duration.
+USA opportunities may appear here because the geographic exclusion applies to university discovery, not worldwide pre-university opportunities.
+Show travel/funding details and whether participation is fully funded, partially funded or self-funded.
+Clearly distinguish opportunities available now from recurring programs whose next cycle is not yet confirmed.
+Opportunity detail page
+Organizer and official program description.
+Age, grade, citizenship and residence requirements.
+Dates, duration, location and format.
+Funding and costs.
+Application process and required materials.
+Eligibility assessment and match explanation.
+Official source, verification state and last checked date.
+5.6 AI Assistant
+Chat interface with conversation history and clear new-chat action.
+Suggested prompts: Find scholarships, Compare universities, Check eligibility, Improve my profile, Plan this month.
+Responses should include source links and citations when discussing factual opportunities or admission requirements.
+Show freshness indicators for time-sensitive information.
+Allow the user to open a cited university, scholarship or opportunity directly.
+Provide explicit uncertainty when sources conflict or requirements are missing.
+The assistant must not submit applications or send documents without explicit confirmation.
+On mobile, the chat input remains easy to reach and does not obscure source cards or important response content.
+5.7 Applications
+Status
+Meaning
+Discovered
+Found but not yet selected for active application
+Interested
+User wants to consider applying
+Planning
+Application is being evaluated and planned
+Preparing
+Documents and requirements are being completed
+Submitted
+User confirms submission
+Under Review
+Application is being reviewed by the organizer
+Interview
+Interview stage
+Accepted
+Offer received
+Rejected
+Application unsuccessful
+Waitlisted
+Waitlist decision received
+Application workspace includes a deadline, requirement checklist, document links, essay drafts, notes, status history and official application URL.
+5.8 My Roadmap
+Timeline grouped into profile development, preparation, applications and transition.
+Milestones with target dates, status and related opportunities.
+Progress indicators must reflect completed milestones, not arbitrary gamification.
+Users can add, edit, reorder, postpone and complete milestones.
+AI may suggest roadmap changes, but the user remains in control.
+5.9 Documents
+Private document library with categories: CV, transcript, certificates, TOEFL, recommendation letters, essays and other.
+Upload, preview where supported, rename, download and delete.
+Show file type, size, upload date and associated application.
+Use private storage and permission-checked access.
+Never expose document URLs publicly.
+5.10 Notifications and weekly report
+Notification inbox with unread/read state and category filters.
+Settings for push, email, deadline reminders and weekly recap.
+Weekly report delivered every Sunday in Europe/Pristina timezone.
+Report sections: new matches, new scholarships, new opportunities, upcoming deadlines, changes, recommended actions and roadmap progress.
+A report must distinguish newly discovered records from updates to existing records.
+5.11 Profile and settings
+Personal details and citizenship/residence.
+Education, grades, graduation date and school information.
+Skills, experience, projects, certificates and achievements.
+Academic interests and preferred degree combinations.
+Destination preferences and excluded university countries.
+Funding preference: full ride first; full tuition also included.
+Language preference: English or Albanian.
+Notification preferences and timezone.
+Privacy, account export and account deletion.
+6. Reusable UI components
+Component
+Required information / states
+Opportunity card
+Title, organizer, category, location, deadline, funding, match and verification
+University card
+Name, country, program fit, language, funding indicator and saved state
+Funding badge
+Full ride, full tuition, partial, unfunded or unknown
+Verification badge
+Verified, Unverified, Needs Review, Updated or Expired
+Eligibility summary
+Eligible, Likely, Potential, Not Eligible or Insufficient Information
+Deadline indicator
+Date, urgency and timezone
+Source panel
+Official source link, evidence summary and last checked date
+Match explanation
+Score plus plain-language reasons; never imply eligibility
+Empty state
+Explain why no items appear and offer a useful next action
+Error state
+Explain what failed and provide retry or support action
+7. Search, filters and sorting
+Search should be debounced and support partial terms.
+Filters must be combinable and visible as removable chips.
+Provide Clear all filters.
+Sort options should be relevant to the page: best match, deadline, newest, funding coverage and country.
+Persist filters in URL query parameters where practical so views can be bookmarked and shared safely without exposing private data.
+Show result counts and a useful no-results explanation.
+8. Important UX states
+State
+Expected behavior
+Loading
+Skeletons or progress indicator; avoid blank page
+No results
+Explain active filters and suggest broadening them
+Unverified information
+Visible warning and source link; no confirmed claim
+Conflicting sources
+Needs Review state and concise explanation
+Expired opportunity
+Clearly marked expired and removed from active recommendations
+Deadline unknown
+Display 'Not published' or 'Unknown', never invent a date
+Push unavailable
+Explain and offer email notifications
+Offline
+Show cached shell where possible and explain that live data may be stale
+Session expired
+Preserve safe draft state where possible and request sign-in
+Upload failure
+Keep form state and offer retry
+9. Responsive behavior
+Breakpoint (guideline)
+Layout behavior
+Small mobile: under 640px
+Single column, bottom navigation, full-screen filters, stacked cards
+Tablet: 640–1023px
+Two-column card grids where useful, collapsible navigation
+Desktop: 1024px and above
+Sidebar navigation, wider content, comparison tables and optional contextual panels
+Breakpoints are implementation guidance, not rigid device categories. Components should adapt to available width.
+10. Localization and content rules
+All navigation, labels, validation messages, system notifications and empty states must support English and Albanian.
+Store canonical source content in its original language; translations are supplementary.
+Keep official program and university names unchanged.
+Use localized date, number and currency formatting.
+Do not translate legal or eligibility wording in a way that changes its meaning; link to the original official text.
+11. Privacy and user control
+Private by default; no public student profile in the initial release.
+Ask permission before enabling push notifications.
+Explain why profile information is requested and how it affects matching.
+Allow users to edit profile data and preferences at any time.
+Provide controls to remove saved items and delete uploaded documents.
+Use confirmation for irreversible actions.
+Avoid collecting sensitive personal information unless genuinely required for a specific application workflow.
+12. Key user journeys
+Journey A – Find a fully funded bachelor's scholarship
+User opens Scholarships.
+Full ride is selected as the highest priority; full tuition remains included.
+User filters by bachelor's level and relevant fields.
+User opens a scholarship detail page.
+The platform displays funding breakdown, official evidence and eligibility results.
+User saves the scholarship or adds it to Applications.
+Journey B – Discover a summer opportunity
+A scheduled source check discovers a new program.
+The system extracts requirements and checks official evidence.
+The opportunity appears with a verification status.
+The eligibility engine compares age, citizenship, grade and interests.
+If relevant, the user receives an alert.
+The user reviews the official page and saves or dismisses the opportunity.
+Journey C – Compare university degree combinations
+User searches for Computer Science and Aerospace Engineering.
+The platform finds programs and available degree structures.
+The user opens a program detail page.
+The interface distinguishes a formal minor from electives or an unconfirmed combination.
+The user compares tuition, funding, language and program requirements.
+The user saves suitable programs.
+Journey D – Weekly review
+Every Sunday, the platform prepares the report.
+The user receives an email and/or push notification according to preferences.
+The report highlights new matches, upcoming deadlines and important changes.
+The user opens the report and converts relevant items into saved opportunities or applications.
+The roadmap updates only when the user completes or accepts a milestone change.
+13. UX analytics and success measures
+Time to find a relevant opportunity.
+Percentage of opportunity detail views that lead to save or application tracking.
+Weekly report open rate.
+Deadline reminder engagement.
+Searches that return useful results.
+Profile completion and update frequency.
+User-reported usefulness of AI recommendations.
+Accessibility and mobile task completion.
+Analytics must be privacy-conscious, disclosed appropriately and must not collect unnecessary sensitive profile details.
+14. UI/UX acceptance criteria
+All primary flows work on common mobile and desktop viewport sizes.
+Every opportunity and scholarship card shows its verification state.
+Funding coverage is explicit and never conflated with eligibility.
+Official sources are reachable from detail pages.
+Users can edit their profile and preferences at any time.
+English and Albanian are available throughout the core experience.
+Private data and documents are never exposed in public views.
+Loading, empty, error, expired and unverified states are designed.
+Keyboard navigation, focus states and accessible labels are implemented.
+The PWA can be installed on supported devices and degrades gracefully where push is unavailable.
+15. Out of scope for initial UI release
+Public social profiles or student-to-student messaging.
+Native iOS and Android applications.
+Automatic submission of university or scholarship applications.
+Payment processing.
+Public document sharing.
+Unmoderated user-submitted scholarship listings.
+Appendix A – Suggested page routes
+Route
+Page
+/dashboard
+Dashboard
+/universities
+University explorer
+/universities/[id]
+University detail
+/programs/[id]
+Program detail
+/scholarships
+Scholarship explorer
+/scholarships/[id]
+Scholarship detail
+/opportunities
+Opportunity explorer
+/opportunities/[id]
+Opportunity detail
+/assistant
+AI assistant
+/applications
+Application tracker
+/applications/[id]
+Application workspace
+/roadmap
+Personal roadmap
+/documents
+Document library
+/notifications
+Notification inbox
+/settings/profile
+Profile
+/settings/preferences
+Preferences
+/settings/notifications
+Notification settings
+/settings/privacy
+Privacy and account settings
+Appendix B – Design handoff expectations
+Create reusable components rather than one-off page layouts.
+Define color, typography, spacing, radius and elevation tokens.
+Provide mobile and desktop layouts for every primary page.
+Include loading, empty, error, disabled and success states.
+Use realistic but clearly fictional sample data during design; never present mock opportunities as real.
+Keep source and verification metadata visible in the information hierarchy.

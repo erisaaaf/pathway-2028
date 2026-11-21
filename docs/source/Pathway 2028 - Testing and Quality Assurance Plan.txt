@@ -1,0 +1,75 @@
+
+PATHWAY 2028
+Testing &amp; Quality Assurance Plan
+Test strategy, coverage, automation and release criteria
+DOCUMENT CONTROL
+DETAIL
+Document
+11 – Testing &amp; Quality Assurance Plan
+Version
+1.0
+Date
+21 November 2026
+Status
+Implementation baseline – review alongside Project Scope, Architecture, UI/UX, Data Model and API Specification
+Product
+Pathway 2028 – study-abroad discovery and planning platform
+Document purpose
+Test strategy, coverage, automation and release criteria. This document translates the agreed product direction into implementable requirements, controls and acceptance criteria. Where implementation choices change, update this document and record the decision.
+
+1. Quality objectives
+Protect correctness of eligibility, deadlines, funding classification and source evidence.
+Protect privacy and ownership boundaries for profile data, documents, applications and conversations.
+Ensure core journeys work on mobile-first layouts and common desktop browsers.
+Keep English and Albanian experiences functionally consistent.
+Make releases repeatable through automated checks and documented manual review.
+2. Test levels
+Unit tests: pure eligibility rules, age calculations, funding classification, ranking functions, date/time utilities and validation schemas.
+Integration tests: database repositories, RLS, storage signing, source adapters, email provider adapter and AI retrieval pipeline.
+Contract tests: API routes, schemas, error responses, pagination and authorization behavior.
+End-to-end tests: sign in, edit profile, search, save, evaluate, create application, upload/download a test document, read assistant answer and preview digest.
+Accessibility tests: keyboard navigation, focus visibility, labels, contrast, reduced motion and screen-reader semantics.
+Security tests: IDOR, privilege escalation, injection, CSRF/session handling, rate limits and secret exposure.
+3. Critical test scenarios
+Age eligibility is calculated against the exact program reference date, including leap-year birthdays and timezone boundaries.
+Kosovo citizenship/residence rules are evaluated separately; international eligibility is not assumed.
+Unknown age, grade or citizenship rules remain Unknown rather than passing.
+Full tuition awards are not classified as full ride if living costs are not covered.
+University country filters do not suppress worldwide pre-university opportunities.
+Major/minor/double-major availability is represented as institution-specific formal policy, not inferred from course names.
+Deadline updates preserve prior values and show evidence and change history.
+Two users cannot access one another's private records or storage objects.
+Duplicate source ingestion and repeated API requests do not create duplicate records or notifications.
+Assistant answers cite official evidence and do not invent credentials or submit applications.
+4. Test data and fixtures
+Use synthetic users and fictional test records. Do not use real passport scans, personal transcripts or private application materials in automated tests.
+Create fixtures for a full-ride award, tuition-only award, partial award, unknown funding, age-limited camp, international exchange, expired listing and conflicting official sources.
+Maintain source HTML/RSS/API fixtures where permitted; redact tokens and personal data.
+Freeze time in tests for deadlines, Sunday scheduling, age calculations and daylight-saving transitions.
+5. Environments and test gates
+Local: fast unit tests and seeded local database.
+CI: lint, format check, type check, unit tests, migration validation, API contract tests and security checks.
+Staging: integration and end-to-end tests with isolated provider accounts and sandbox email.
+Production: smoke tests, health checks and monitored synthetic checks that do not create real applications or contact third parties.
+6. Quality metrics
+Critical business-rule test coverage: 100% for age reference dates, eligibility outcome mapping and funding classification cases.
+API and domain coverage: target at least 80% for core modules, with risk-based exceptions documented.
+Zero known critical/high security findings at release.
+Zero broken citations in the release acceptance sample.
+Track escaped defects, source parser failure rate, duplicate rate, stale listing rate, email bounce rate and time-to-fix.
+7. Defect management
+Severity 0: data exposure, unauthorized access, corrupted data or unsafe external action; stop release and escalate immediately.
+Severity 1: core discovery, eligibility or deadline workflow broken; block release.
+Severity 2: major feature degraded with workaround; fix before broad release or document an explicit exception.
+Severity 3: cosmetic or low-impact issue; prioritize in backlog.
+Each defect includes reproducible steps, expected/actual result, environment, logs/request ID and regression test.
+8. Release sign-off
+All P0 user journeys pass on mobile and desktop.
+RLS and storage isolation tests pass.
+Eligibility and funding rule suites pass.
+Official source links and verification labels are checked on a sample across every category.
+Accessibility review has no blocking issues.
+Backup/restore, rollback and incident contacts are documented.
+Product owner approves known limitations and release notes.
+Document completion note
+This is a versioned baseline, not a substitute for validating provider terms, legal obligations, hosting limits or the current behavior of selected vendors. Review relevant sections whenever the product scope, data model, API contract or deployment stack changes.

@@ -1,0 +1,677 @@
+
+PATHWAY 2028
+Project Scope &amp; Requirements Document
+Project Type: AI-Powered Study Abroad &amp; Opportunity Intelligence PlatformTarget User: Initially a Kosovo high-school studentTarget University Enrollment: Fall 2028Platform: Mobile-First Web Application + Progressive Web App (PWA)Languages: English and AlbanianDeployment Strategy: Single-user initial release, designed for future multi-user expansion.
+
+1. PROJECT OVERVIEW
+1.1 Project Vision
+Pathway 2028 is an intelligent study abroad platform designed to support students throughout their journey toward international higher education.
+The platform combines university research, scholarship discovery, international opportunity monitoring, application management, personalized AI assistance and long-term academic planning.
+Its primary purpose is to continuously discover relevant opportunities worldwide, evaluate their eligibility requirements, verify their information against official sources and help students make informed decisions.
+Unlike traditional scholarship websites, Pathway 2028 does not simply display available opportunities. It understands the student's academic background, interests, citizenship, age, experience, qualifications and future goals to identify opportunities that genuinely match their profile.
+The platform initially focuses on one student from Kosovo preparing for undergraduate studies in Fall 2028. However, its architecture must support additional users, countries, academic profiles and educational goals in the future.
+1.2 Core Objectives
+Discover fully funded undergraduate scholarships worldwide.
+Identify universities offering suitable English-taught degree programs.
+Research flexible combinations of majors, minors and double majors.
+Monitor international opportunities available to high-school students.
+Automatically discover and verify opportunities through official sources.
+Deliver daily alerts and weekly opportunity reports.
+Provide an AI-powered personal study abroad assistant.
+Track applications, documents, deadlines and progress.
+Identify gaps in the student's academic and extracurricular profile.
+Build a personalized roadmap toward university admission.
+
+2. TARGET STUDENT PROFILE
+The platform must initially be configured using the following profile.
+Field
+Initial Value
+Citizenship
+Kosovo
+Age
+16
+Education
+High School – IT Program
+Expected Graduation
+June 2028
+Target Enrollment
+Fall 2028
+Academic Language
+English
+English Certification
+TOEFL – Planned
+Current Academic Interest
+Computer Science and Engineering
+Additional Interest
+Aerospace Engineering
+Other Interests
+AI, Cybersecurity, Robotics, Data Science
+Preferred Degree
+Bachelor's
+Preferred Duration
+3–4 years
+Funding Requirement
+Full ride preferred; full tuition scholarships also accepted
+2.1 Academic and Technical Background
+The system should consider:
+Python programming.
+HTML and CSS.
+Web development.
+Artificial Intelligence and Machine Learning.
+Programming instruction and teaching experience.
+Technical projects.
+Programming competitions and Olympiads.
+Certifications.
+Leadership and extracurricular activities.
+The student must be able to edit, update and expand this information at any time.
+
+3. UNIVERSITY DISCOVERY SYSTEM
+3.1 Geographic Scope
+University discovery must be global, with the exception of universities located in the United States.
+Priority destinations:
+Austria
+Germany
+Switzerland
+Canada
+Additional destinations:
+Slovenia
+Netherlands
+Belgium
+Finland
+Sweden
+Denmark
+Italy
+France
+Other eligible countries worldwide.
+The system must not exclude universities simply because they are not internationally famous.
+3.2 Degree Discovery
+The platform must search for English-taught undergraduate programs in:
+Computer Science
+Computer Engineering
+Aerospace Engineering
+Software Engineering
+Artificial Intelligence
+Data Science
+Cybersecurity
+Robotics
+Electrical Engineering
+Related interdisciplinary engineering fields.
+3.3 Degree Combination Engine
+The platform must search for universities supporting combinations such as:
+Major: Computer Science | Minor: Aerospace Engineering
+Major: Aerospace Engineering | Minor: Computer Science
+Major: Computer Engineering | Minor: Artificial Intelligence
+Double Major: Computer Science + Aerospace Engineering
+Other combinations should be considered when they offer a strong academic fit.
+The platform must distinguish between officially available majors, minors, double majors, concentrations, electives and interdisciplinary programs.
+It must never claim that a university offers a particular combination without verifying its academic structure.
+3.4 University Information
+Every university profile should include:
+University name and location.
+Official website.
+Undergraduate programs.
+Program duration.
+Language of instruction.
+Admission requirements.
+English-language requirements.
+TOEFL requirements.
+Tuition fees.
+Semester fees.
+Living expenses estimates.
+Available scholarships.
+International student eligibility.
+Application deadlines.
+Accommodation information.
+Official application links.
+3.5 University Categorization
+Universities should be categorized as:
+Dream
+Target
+Realistic
+Undecided
+The AI should explain why a university belongs to each category.
+
+4. SCHOLARSHIP INTELLIGENCE ENGINE
+This is one of the platform's most important modules.
+4.1 Funding Priorities
+The platform must prioritize:
+Priority 1 – Full Ride
+Tuition.
+Accommodation.
+Living expenses.
+Other covered expenses, where available.
+Priority 2 – Full Tuition
+100% tuition coverage.
+Living expenses may need to be covered separately.
+Partial scholarships may also be displayed when they are particularly relevant, but they must not be presented as fully funded opportunities.
+4.2 Scholarship Discovery
+Search for:
+Government scholarships.
+University-funded scholarships.
+International student scholarships.
+Merit-based scholarships.
+Need-based scholarships.
+Country-specific scholarships.
+Private foundation scholarships.
+Fully funded bachelor's programs.
+4.3 Scholarship Eligibility Checker
+Every scholarship must be evaluated against:
+Citizenship requirements.
+Country of residence.
+Age restrictions.
+Current education level.
+Graduation year.
+Academic requirements.
+Language requirements.
+Financial eligibility, where applicable.
+Field of study.
+International applicant restrictions.
+Eligibility statuses:
+Eligible
+Likely Eligible
+Potentially Eligible
+Not Eligible
+Insufficient Information
+The AI must explain the reason behind every classification.
+4.4 Scholarship Comparison
+Users should be able to compare multiple scholarships based on:
+Funding coverage.
+Eligibility.
+Deadline.
+Duration.
+Country.
+University.
+Additional benefits.
+
+5. INTERNATIONAL OPPORTUNITY DISCOVERY
+The platform must monitor opportunities that improve the student's academic, technical and extracurricular profile.
+5.1 Opportunity Categories
+Education
+Summer schools.
+Summer camps.
+International academic programs.
+University preparation programs.
+Exchanges
+FLEX.
+UWC.
+Erasmus+ youth opportunities.
+International student exchanges.
+Cultural exchange programs.
+Technology
+IT internships.
+Programming internships.
+Software development programs.
+AI and Machine Learning programs.
+Cybersecurity programs.
+Technology mentorships.
+Aerospace and STEM
+Aerospace engineering programs.
+Aviation programs.
+Space science programs.
+Robotics programs.
+Engineering competitions.
+STEM research opportunities.
+Academic Development
+Olympiads.
+Hackathons.
+Research programs.
+Academic competitions.
+Online certifications.
+Mentorship programs.
+Leadership
+Youth leadership programs.
+International forums.
+Conferences.
+Volunteering opportunities.
+Youth ambassador programs.
+5.2 Opportunity Information
+Each opportunity must include:
+Name.
+Description.
+Category.
+Organizer.
+Country.
+Location or online availability.
+Age requirements.
+Citizenship requirements.
+Education requirements.
+Funding information.
+Application requirements.
+Opening date.
+Deadline.
+Official application URL.
+Source URL.
+Last verified date.
+Eligibility status.
+Match score.
+5.3 Opportunity Matching
+The system should prioritize opportunities based on:
+Personal eligibility.
+Academic interests.
+Technical background.
+Age.
+Nationality.
+Available funding.
+Application deadlines.
+Career relevance.
+
+6. AUTOMATED MONITORING &amp; VERIFICATION
+6.1 Continuous Discovery
+The platform must periodically monitor official websites and approved information sources.
+Initial source categories:
+Kosovo Ministry of Education (MAShTI).
+International embassies.
+Universities.
+Official scholarship portals.
+DAAD.
+OeAD.
+Erasmus+.
+International educational organizations.
+Youth exchange organizations.
+STEM and technology organizations.
+Official internship and research program websites.
+Users must be able to add, edit, disable and remove monitored URLs.
+6.2 Automated Discovery Workflow
+Scheduled monitoring checks registered sources.
+New content is discovered.
+AI identifies potentially relevant opportunities.
+Duplicate opportunities are detected.
+Official source URLs are identified and checked.
+Eligibility information is extracted.
+Funding and deadlines are evaluated.
+The opportunity receives a verification status.
+Relevant opportunities are saved in the database.
+Matching users receive notifications.
+6.3 Verification Statuses
+Verified: Information has been checked against an authoritative official source.
+Unverified: An opportunity has been discovered but its official information has not been confirmed.
+Needs Review: Information is incomplete, conflicting or ambiguous.
+Expired: The application deadline has passed or the program is no longer available.
+Updated: New information has been detected and the record requires rechecking.
+The system must preserve the original source and the last verification timestamp.
+Automatic verification does not require manual approval for every opportunity.
+However, uncertain information must never be presented as confirmed.
+6.4 Monitoring Frequency
+Daily source monitoring.
+Immediate alerts for high-priority opportunities.
+Immediate deadline-change notifications.
+Weekly Sunday recap.
+Periodic re-verification of saved opportunities.
+
+7. AI PERSONAL STUDY ABROAD ASSISTANT
+The AI assistant is the central guidance component of the platform.
+It must understand the user's profile and maintain context throughout the study abroad journey.
+7.1 Core Capabilities
+University Advisor
+Research universities.
+Compare programs.
+Explain degree structures.
+Compare costs and funding.
+Scholarship Advisor
+Identify suitable scholarships.
+Explain eligibility.
+Compare funding.
+Identify application requirements.
+Application Assistant
+Help prepare applications.
+Review application requirements.
+Assist with authentic essays.
+Generate document checklists.
+Track application progress.
+Profile Builder
+Analyze the student's current profile.
+Identify academic and extracurricular gaps.
+Suggest relevant experiences.
+Recommend competitions and certifications.
+Roadmap Advisor
+Develop personalized plans.
+Track milestones.
+Adjust recommendations as the student's goals change.
+Opportunity Advisor
+Explain why an opportunity is relevant.
+Evaluate its benefits.
+Identify deadlines and requirements.
+7.2 AI Reliability
+The assistant must:
+Prefer official sources.
+Distinguish facts from estimates.
+Provide citations or source links.
+Never invent scholarships or universities.
+Clearly communicate uncertainty.
+Never guarantee admission or scholarship awards.
+Respect the user's latest profile and preferences.
+
+8. APPLICATION MANAGEMENT
+A dedicated application tracker should help manage the complete application process.
+8.1 Application Statuses
+Discovered
+Interested
+Planning
+Preparing
+Submitted
+Under Review
+Interview
+Accepted
+Rejected
+Waitlisted
+8.2 Application Workspace
+Each application should contain:
+University or program.
+Scholarship.
+Deadline.
+Requirements checklist.
+Required documents.
+Essay drafts.
+Recommendation requirements.
+Submission date.
+Status.
+Notes.
+Relevant links.
+8.3 Document Manager
+Support storing and organizing:
+CV.
+Transcripts.
+Certificates.
+TOEFL results.
+Recommendation letters.
+Motivation letters.
+Essays.
+Passport-related application documents.
+Documents must remain private by default.
+
+9. PERSONAL ROADMAP
+The platform must maintain a personalized timeline toward Fall 2028.
+Phase 1: Profile DevelopmentNovember 2026 – June 2027
+Discover international programs.
+Build academic experience.
+Participate in competitions.
+Develop technical projects.
+Explore summer schools and exchanges.
+Phase 2: PreparationSummer 2027 – December 2027
+TOEFL preparation and examination.
+University research.
+Scholarship research.
+Document preparation.
+Academic profile development.
+Phase 3: University ApplicationsJanuary 2028 – June 2028
+Submit university applications.
+Apply for scholarships.
+Prepare essays.
+Complete admission requirements.
+Track decisions.
+Phase 4: TransitionSummer 2028 – Fall 2028
+Review admission decisions.
+Finalize funding.
+Prepare visa documentation.
+Organize accommodation.
+Prepare for university enrollment.
+The roadmap must remain editable and adapt to changes in admission dates and scholarship deadlines.
+
+10. NOTIFICATION SYSTEM
+10.1 Notification Channels
+Priority:
+Web push notifications.
+Email notifications.
+The PWA should support installation on mobile devices.
+Push notifications must be implemented with browser and operating-system permission support. Email remains the fallback channel.
+10.2 Notification Types
+New matching scholarship.
+New international opportunity.
+Application opening.
+Upcoming deadline.
+Deadline approaching.
+Deadline changed.
+Opportunity updated.
+New university match.
+Weekly recap available.
+10.3 Weekly Sunday Report
+Every Sunday, generate a personalized report containing:
+Newly discovered opportunities.
+New scholarships.
+Newly discovered universities and programs.
+Upcoming deadlines.
+Opportunities closing soon.
+Important changes to existing opportunities.
+Recommended next actions.
+Personal roadmap progress.
+The report should be available in the dashboard and sent through email.
+The default timezone should be Europe/Pristina.
+
+11. USER INTERFACE &amp; DASHBOARD
+The platform must use a modern, clean, responsive and mobile-first design.
+11.1 Main Navigation
+Dashboard.
+Universities.
+Scholarships.
+Opportunities.
+AI Assistant.
+Applications.
+My Roadmap.
+Documents.
+Notifications.
+Profile &amp; Settings.
+11.2 Dashboard
+The dashboard should display:
+Relevant new opportunities.
+Scholarship matches.
+University matches.
+Upcoming deadlines.
+Current applications.
+Weekly activity.
+Roadmap progress.
+AI recommendations.
+11.3 Language Support
+The interface must support English and Albanian.
+Users must be able to change the language at any time.
+Official program names, university names and source documents should retain their original wording.
+
+12. USER PROFILE &amp; MULTI-USER ARCHITECTURE
+12.1 Profile Management
+Users must be able to edit:
+Personal information.
+Citizenship.
+Residence.
+Education.
+Academic performance.
+Interests.
+Skills.
+Experience.
+Certificates.
+Language qualifications.
+Study destinations.
+Scholarship preferences.
+Degree preferences.
+Notification preferences.
+Changes should update the matching and eligibility engines.
+12.2 Future Multi-User Support
+Although the first release is intended for one student, the architecture must support multiple independent accounts.
+Requirements:
+Individual user authentication.
+Private user profiles.
+User-specific preferences.
+User-specific applications.
+Isolated documents.
+Independent notifications.
+Role-based access.
+Secure database policies.
+No user's private documents or profile information should be accessible to another user.
+
+13. TECHNICAL ARCHITECTURE
+13.1 Recommended Technology Stack
+Frontend
+Next.js.
+TypeScript.
+Tailwind CSS.
+Responsive component system.
+PWA support.
+Backend
+Next.js server-side functionality.
+API routes.
+Background processing system.
+Database
+PostgreSQL.
+Supabase.
+Authentication
+Supabase Auth.
+File Storage
+Supabase Storage.
+AI
+LLM provider abstraction.
+Retrieval-Augmented Generation (RAG).
+Structured AI extraction.
+Eligibility evaluation engine.
+Background Jobs
+Scheduled monitoring.
+Queue processing.
+Retry mechanisms.
+Duplicate detection.
+Notifications
+Web Push.
+Email provider integration.
+Deployment
+Vercel.
+Supabase.
+Scheduled job infrastructure.
+These are proposed technologies and may be adjusted following the technical architecture phase.
+13.2 Main System Components
+User Management Service.
+Profile Management Service.
+University Discovery Engine.
+Scholarship Discovery Engine.
+Opportunity Discovery Engine.
+Source Monitoring Engine.
+Verification Engine.
+Eligibility Engine.
+Matching and Ranking Engine.
+AI Assistant Service.
+Application Management Service.
+Notification Service.
+Weekly Reporting Service.
+Document Management Service.
+13.3 Data Management
+The database should contain entities for:
+Users.
+User Profiles.
+Preferences.
+Universities.
+Academic Programs.
+Degree Structures.
+Scholarships.
+Opportunities.
+Sources.
+Verification Records.
+Eligibility Requirements.
+User Matches.
+Applications.
+Documents.
+Notifications.
+Weekly Reports.
+Roadmap Milestones.
+
+14. NON-FUNCTIONAL REQUIREMENTS
+Security
+Secure authentication.
+Private-by-default profiles.
+Row-level database security.
+Protected document storage.
+Secure API credentials.
+No exposed API keys.
+Reliability
+Monitoring failures must be logged.
+Background tasks must support retries.
+Duplicate opportunities must be prevented.
+Source changes must be tracked.
+Performance
+Mobile-first performance.
+Efficient database queries.
+Paginated search results.
+Background processing for expensive operations.
+Scalability
+Support future multi-user expansion.
+Modular architecture.
+Independent background workers.
+Extensible source integrations.
+Privacy
+Collect only necessary information.
+Allow users to edit their profiles.
+Allow users to delete their own data.
+Protect personal documents.
+Apply appropriate privacy protections for younger users.
+
+15. DEVELOPMENT PHASES
+Phase 0 – Research &amp; Technical Foundation
+Define system architecture.
+Research data sources.
+Establish database schema.
+Define monitoring strategy.
+Establish security model.
+Phase 1 – Core Platform
+Authentication.
+User profile.
+Preferences.
+Dashboard.
+Main navigation.
+English and Albanian localization.
+Phase 2 – University &amp; Scholarship Engine
+University discovery.
+Degree combination discovery.
+Scholarship discovery.
+Funding comparison.
+Eligibility checker.
+Phase 3 – Opportunity Intelligence
+Source management.
+Automated monitoring.
+Opportunity extraction.
+Duplicate detection.
+Official source verification.
+Eligibility matching.
+Phase 4 – AI Assistant
+Personalized AI assistant.
+Profile analysis.
+University advising.
+Scholarship advising.
+Application assistance.
+Roadmap generation.
+Phase 5 – Applications &amp; Notifications
+Application tracker.
+Document manager.
+Email notifications.
+Push notifications.
+Sunday reports.
+Phase 6 – Testing &amp; Deployment
+Functional testing.
+Security testing.
+Data verification testing.
+Mobile testing.
+PWA installation.
+Production deployment.
+Phase 7 – Future Expansion
+Public registration.
+Multi-user support.
+Additional countries and languages.
+More educational data sources.
+Advanced analytics.
+Additional AI capabilities.
+
+16. PROJECT SUCCESS CRITERIA
+The platform will be considered successful when it can:
+Maintain an accurate, editable student profile.
+Discover relevant universities worldwide, excluding US universities.
+Identify English-taught undergraduate programs.
+Research verified major/minor combinations.
+Discover full-ride and full-tuition scholarships.
+Monitor all defined opportunity categories.
+Automatically discover and verify information through official sources.
+Evaluate eligibility using individual profile requirements.
+Notify the student about relevant new opportunities.
+Deliver a weekly Sunday report.
+Assist with application preparation.
+Maintain a personalized roadmap toward Fall 2028.
+Operate as a responsive, installable mobile-first web application.
+Support future independent users without architectural reconstruction.
+
+17. FINAL PROJECT PRINCIPLE
+Pathway 2028 must operate as a continuous personal education intelligence system.
+Its purpose is not simply to help students find universities.
+It must help them discover opportunities before deadlines, develop a competitive academic profile, understand their funding options, make informed educational decisions and manage every stage of their journey toward international higher education.
+The ultimate goal: Make sure that no relevant educational opportunity is missed simply because the student did not know where or when to look.

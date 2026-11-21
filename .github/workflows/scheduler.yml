@@ -1,0 +1,25 @@
+# Free alternative to Vercel Pro hourly crons: GitHub calls the secured job endpoints.
+# Requires repository secrets APP_URL (e.g. https://your-app.vercel.app) and CRON_SECRET.
+name: Scheduler
+
+on:
+  schedule:
+    - cron: "5 * * * *"    # hourly: Sunday digests per user timezone, alerts, deliveries, ingestion queue
+    - cron: "30 5 * * *"   # daily: expiry + deadline reminders
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call job endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then echo "APP_URL/CRON_SECRET not configured"; exit 0; fi
+          if [ "${{ github.event.schedule }}" = "30 5 * * *" ]; then path=daily; else path=hourly; fi
+          curl -fsS --max-time 300 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/internal/cron/$path"

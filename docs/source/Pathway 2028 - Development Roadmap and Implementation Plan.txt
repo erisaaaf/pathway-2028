@@ -1,0 +1,87 @@
+
+PATHWAY 2028
+Development Roadmap &amp; Implementation Plan
+Delivery phases, priorities, dependencies and release gates
+DOCUMENT CONTROL
+DETAIL
+Document
+06 – Development Roadmap &amp; Implementation Plan
+Version
+1.0
+Date
+21 November 2026
+Status
+Implementation baseline – review alongside Project Scope, Architecture, UI/UX, Data Model and API Specification
+Product
+Pathway 2028 – study-abroad discovery and planning platform
+Document purpose
+Delivery phases, priorities, dependencies and release gates. This document translates the agreed product direction into implementable requirements, controls and acceptance criteria. Where implementation choices change, update this document and record the decision.
+
+1. Delivery approach
+Build Pathway 2028 as a modular monolith first, not a collection of premature microservices. Keep domain boundaries clear so ingestion, AI and notification workers can later scale independently.
+Deliver a usable vertical slice in each phase: database → server logic → UI → tests → deployment. Avoid building every screen before validating the underlying workflows.
+Use short iterations (one to two weeks), a prioritized backlog and demonstrable acceptance criteria. Keep a decision log for changes to scope or architecture.
+Initial release is a private single-user product for its owner. Multi-user readiness is designed in, but public onboarding and community features are not MVP requirements.
+2. Product goals and non-goals
+Goals: discover relevant global pre-university opportunities; discover English-taught undergraduate programs outside the United States; identify full-ride and full-tuition funding; evaluate eligibility transparently; manage applications; receive a Sunday recap; use a bilingual study-abroad assistant.
+Non-goals for the first release: automatic application submission, payment processing, social networking, university admissions prediction, bypassing source access controls, or claiming every listing is fully verified.
+University discovery applies the configured country preference (United States excluded by default). Opportunity discovery remains worldwide, including US summer camps, exchanges, competitions and other pre-university opportunities.
+3. Release milestones
+R0 – Foundation: repository, environments, linting, formatting, CI, database migrations, authentication, secrets and error monitoring.
+R1 – Student profile: education history, Kosovo citizenship/residence, grade, graduation date, English proficiency/TOEFL plans, interests, projects, awards, activities and editable preferences.
+R2 – Catalogue: universities, undergraduate programs, scholarships and worldwide opportunities; normalized records, official source evidence and search/filter/detail pages.
+R3 – Eligibility and matching: rule-based eligibility with Pass/Fail/Unknown/Not Applicable, explainable relevance ranking, saved items and profile-gap explanations.
+R4 – Student workspace: application tracker, tasks, document vault, milestones and preparation roadmap.
+R5 – Assistant: bilingual conversations grounded in stored records and official evidence; citations, uncertainty disclosure and profile-aware guidance.
+R6 – Monitoring and weekly digest: scheduled source checks, review queues, email and optional web push, Sunday recap in Europe/Pristina timezone.
+R7 – Hardening and release: accessibility, security/privacy review, performance, backup/restore drill, end-to-end tests and production launch.
+4. Phase plan and acceptance gates
+Foundation gate: a clean clone can install, run migrations, start locally and pass CI; environment variables are documented; no secrets are committed.
+Profile gate: user can create, view and edit profile/preferences; server validates all fields; ownership and RLS tests pass.
+Catalogue gate: each record has provenance, canonical URL, last-checked timestamp and verification status; duplicate ingestion does not create duplicate records.
+Eligibility gate: unknown data never silently becomes eligible; every failed/unknown rule has an explanation; age is evaluated against the provider's stated reference date.
+Workspace gate: user can track a program/scholarship/opportunity, add tasks and milestones, and securely upload/download own files.
+Assistant gate: factual claims cite evidence; outdated or missing facts are clearly flagged; no external submission occurs without explicit confirmation.
+Digest gate: preview and test email work; duplicate notices are prevented; user can change schedule, timezone and channels.
+Release gate: critical flows pass end-to-end tests; privacy and security checklist is signed off; rollback and restore procedures are tested.
+5. Prioritized backlog
+P0: authentication, profile/preferences, data model, source registry, official-source evidence, catalogue search, eligibility rules, saved items, Sunday email digest.
+P1: application tracker, milestones, document storage, assistant conversations, Albanian/English interface, web push.
+P2: richer program-combination modelling (major/minor/double major), advanced comparison, calendar export, additional providers, public multi-user onboarding.
+Each backlog item must have a user story, acceptance criteria, owner, priority, dependencies, test coverage and a definition of done.
+6. Suggested sprint sequence
+Sprint 0: repository setup, architecture decisions, CI, local environment and database migration workflow.
+Sprint 1: authentication, account settings, profile and preferences.
+Sprint 2: source registry, evidence model and ingestion prototype using a small set of official sources.
+Sprint 3: university/program catalogue and search.
+Sprint 4: scholarship catalogue, coverage classification and funding filters.
+Sprint 5: global opportunities catalogue and eligibility rules.
+Sprint 6: matching, saved items and comparison.
+Sprint 7: applications, tasks, milestones and private document vault.
+Sprint 8: grounded assistant and bilingual response handling.
+Sprint 9: weekly recap, email delivery, push opt-in and notification settings.
+Sprint 10: accessibility, security, performance, end-to-end testing and production release.
+7. Risks and mitigations
+Source changes or blocks: use API/RSS first, permitted crawling fallback, source health monitoring and manual review.
+False eligibility: preserve Unknown, store exact rule evidence and never overstate certainty.
+Scholarship coverage ambiguity: store each cost component separately and do not call tuition-only funding a full ride.
+Scope growth: keep P0/P1/P2 priorities and require impact review for new features.
+AI hallucinations: retrieval from approved records, citations, structured outputs and explicit uncertainty.
+Privacy risk for a minor: collect only necessary data, default private, secure documents, restrict access and obtain appropriate consent where required.
+Notification fatigue: configurable frequency, quiet hours, deduplication and one-click unsubscribe for email.
+8. Team workflow and engineering standards
+Use feature branches, pull requests, code review and protected main branch. Keep commits small and descriptive.
+Every schema change is a versioned migration. Never edit an already-applied production migration; add a corrective migration.
+Use TypeScript strict mode, shared validation schemas, typed service boundaries and consistent error handling.
+Automate formatting, linting, type checking, unit tests and migration checks in CI.
+Maintain README, environment example, architecture decision records, API documentation and operational runbooks.
+9. Release checklist
+All P0 acceptance gates pass; critical user journeys have end-to-end coverage.
+RLS and authorization tests cover every user-owned table and storage path.
+Official evidence is visible on every material opportunity/program/funding claim.
+Email consent, unsubscribe, push permission and notification preferences work.
+Backups, restore, monitoring, error reporting and rollback have been tested.
+Production domain, HTTPS, environment variables and scheduled jobs are configured.
+User can export or request deletion of personal data under the documented policy.
+Document completion note
+This is a versioned baseline, not a substitute for validating provider terms, legal obligations, hosting limits or the current behavior of selected vendors. Review relevant sections whenever the product scope, data model, API contract or deployment stack changes.

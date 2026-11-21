@@ -1,0 +1,87 @@
+
+PATHWAY 2028
+Database Security &amp; RLS Policies
+Data access model, row-level security and privacy controls
+DOCUMENT CONTROL
+DETAIL
+Document
+07 – Database Security &amp; RLS Policies
+Version
+1.0
+Date
+21 November 2026
+Status
+Implementation baseline – review alongside Project Scope, Architecture, UI/UX, Data Model and API Specification
+Product
+Pathway 2028 – study-abroad discovery and planning platform
+Document purpose
+Data access model, row-level security and privacy controls. This document translates the agreed product direction into implementable requirements, controls and acceptance criteria. Where implementation choices change, update this document and record the decision.
+
+1. Security objectives
+Every user-owned record is private by default and accessible only to its owner unless a narrowly defined administrative or service role is required.
+Public catalogue data is separated from private student data. Source evidence may be public, while user notes, eligibility evaluations and saved states remain private.
+RLS is a second enforcement layer, not a replacement for server-side authorization and input validation.
+Privileged service credentials must never be exposed to browser code.
+2. Data classification
+Public: published university/program/opportunity catalogue fields and public source URLs.
+Internal: ingestion logs, source-health metrics, review notes and operational metadata.
+Personal: profile, education history, saved items, applications, tasks, milestones, preferences and assistant conversations.
+Restricted: uploaded identity documents, transcripts, passports, financial records and private application drafts. Avoid collecting restricted data unless essential.
+3. Ownership model
+Use auth.uid() as the authoritative user identity for user-owned rows. Do not accept owner_id/user_id from untrusted client payloads.
+Every private table should have user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, unless a documented parent-ownership pattern is used.
+Child records must be protected either by a direct owner column or an RLS EXISTS check against the owning parent.
+Administrative access must use explicit roles stored in a protected role table or trusted claims; never trust a role string supplied by the client.
+4. Baseline RLS policy patterns
+Enable RLS on every table exposed through the client-accessible database API.
+SELECT policy: user_id = auth.uid() for owner-private tables.
+INSERT policy: WITH CHECK (user_id = auth.uid()). Prefer server-generated user_id rather than accepting it from the client.
+UPDATE policy: USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid()). Prevent ownership transfer.
+DELETE policy: USING (user_id = auth.uid()) where deletion is allowed.
+Catalogue read policy: allow SELECT only for published/active records; writes restricted to service/admin roles.
+Evidence policy: public evidence attached to published catalogue records may be readable; internal review notes and ingestion payloads remain restricted.
+5. Representative SQL policy templates
+Enable RLS: ALTER TABLE public.saved_items ENABLE ROW LEVEL SECURITY;
+Owner read: CREATE POLICY saved_items_select_own ON public.saved_items FOR SELECT TO authenticated USING (user_id = auth.uid());
+Owner insert: CREATE POLICY saved_items_insert_own ON public.saved_items FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+Owner update: CREATE POLICY saved_items_update_own ON public.saved_items FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+Owner delete: CREATE POLICY saved_items_delete_own ON public.saved_items FOR DELETE TO authenticated USING (user_id = auth.uid());
+These are templates. Confirm actual table/column names, grants and Supabase role behavior before applying migrations.
+6. Parent-child protection
+For application_tasks, verify the referenced application belongs to auth.uid() in both read and write policies.
+For document metadata, enforce user_id ownership and ensure the storage object key is namespaced by the authenticated user UUID.
+For assistant_messages, authorize through the parent conversation owner; do not rely on a conversation ID being difficult to guess.
+For profile subrecords, either duplicate user_id with a consistency constraint or use an EXISTS policy against the profile owner.
+7. Storage security
+Use private buckets for transcripts, certificates, essays and other personal documents.
+Object keys should use a server-generated pattern such as user UUID / random UUID / sanitized extension; do not use a user-supplied filename as the storage path.
+Create short-lived signed upload/download URLs only after authentication, ownership checks, file size/type validation and policy checks.
+Never store public URLs for private documents. Store bucket and object key; mint a signed URL on demand.
+Set upload limits, allowed formats and retention rules. Consider malware scanning and quarantine before allowing downloads.
+8. Role and service boundaries
+Student role: access own profile, saved items, applications, tasks, files and conversations.
+Verifier/admin role: access source review queue and verification workflow only where authorized; administrative access should be auditable.
+Service worker: narrowly scoped server-side processing for ingestion, matching and notifications; use service credentials only in trusted server environments.
+Do not use a universal admin client for ordinary user-facing requests if a user-scoped client can perform the operation.
+9. Privacy controls for a young user
+Default account visibility is private. Do not create public profiles or searchable student directories in the MVP.
+Collect only information needed to assess opportunities and support applications. Avoid storing passport scans or sensitive family financial details by default.
+Explain what profile data is used for matching and allow the user to edit preferences and remove optional data.
+Define retention periods for logs, uploaded files, AI conversations and inactive accounts. Provide export and deletion workflows.
+Review applicable privacy and child-protection requirements for the deployment jurisdiction and providers; involve a parent/guardian where legally or operationally required.
+10. Security test matrix
+User A cannot read/update/delete User B's saved items, applications, profile records or conversations.
+User A cannot access User B's document metadata or signed download URL.
+Changing a child record's parent ID cannot attach it to another user's parent record.
+Unauthenticated users cannot read private data or call protected endpoints.
+Student role cannot register sources, approve verification or inspect ingestion payloads.
+Client cannot set privileged role, owner ID, verification state or system timestamps.
+Expired signed URLs stop working; private bucket objects are not publicly readable.
+Service credentials and AI keys are absent from browser bundles, source maps and logs.
+11. Operational response
+Log request ID, actor ID where appropriate, action, resource type and outcome; do not log document content or secrets.
+Alert on repeated authorization failures, unusual download volume, privilege changes and unexpected service-role use.
+Rotate exposed credentials immediately, revoke sessions where appropriate and investigate affected records.
+Maintain a tested backup and restore plan; database backups do not automatically guarantee storage-object recovery.
+Document completion note
+This is a versioned baseline, not a substitute for validating provider terms, legal obligations, hosting limits or the current behavior of selected vendors. Review relevant sections whenever the product scope, data model, API contract or deployment stack changes.

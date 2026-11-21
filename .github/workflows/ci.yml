@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests (eligibility, funding, discovery, notifications, validation)
+        run: npm test
+      - name: Migration + RLS tests (real Postgres via PGlite)
+        run: npm run test:db
+      - name: Dependency audit (high+)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Secret-leak check on client bundles
+        run: |
+          if grep -rqE "SUPABASE_SERVICE_ROLE_KEY|ANTHROPIC_API_KEY|CRON_SECRET|UNSUBSCRIBE_SECRET|VAPID_PRIVATE_KEY|RESEND_API_KEY" .next/static; then
+            echo "Server secret names found in browser bundles"; exit 1; fi

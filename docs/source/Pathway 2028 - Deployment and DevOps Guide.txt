@@ -1,0 +1,83 @@
+
+PATHWAY 2028
+Deployment &amp; DevOps Guide
+Environments, CI/CD, secrets, scheduled jobs, monitoring and recovery
+DOCUMENT CONTROL
+DETAIL
+Document
+12 – Deployment &amp; DevOps Guide
+Version
+1.0
+Date
+21 November 2026
+Status
+Implementation baseline – review alongside Project Scope, Architecture, UI/UX, Data Model and API Specification
+Product
+Pathway 2028 – study-abroad discovery and planning platform
+Document purpose
+Environments, CI/CD, secrets, scheduled jobs, monitoring and recovery. This document translates the agreed product direction into implementable requirements, controls and acceptance criteria. Where implementation choices change, update this document and record the decision.
+
+1. Deployment architecture
+Deploy the Next.js application to a managed platform such as Vercel or an equivalent provider. Use Supabase for PostgreSQL, authentication and private object storage if that remains the selected stack.
+Run scheduled ingestion and digest work through a durable scheduler/worker mechanism. Do not rely on a browser tab being open or on long-running serverless requests.
+Keep the architecture provider-agnostic where practical: environment configuration, adapters and documented deployment steps should make migration possible.
+2. Environments
+Local: developer machine, local environment variables and isolated database/storage where practical.
+Preview: per-branch or per-pull-request deployment with non-production data and sandbox integrations.
+Staging: production-like configuration, test accounts, controlled source ingestion and test email recipients.
+Production: live domain, real user data, restricted credentials, monitored jobs and approved notification channels.
+Never copy production personal documents into preview or local environments.
+3. Configuration and secrets
+Maintain a documented .env.example containing variable names and safe placeholders only.
+Typical variables: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, AI_PROVIDER_API_KEY, EMAIL_PROVIDER_API_KEY, APP_BASE_URL, CRON_SECRET and storage settings.
+Only NEXT_PUBLIC-prefixed values may be exposed to browser code; never prefix service-role, AI, email or cron secrets with NEXT_PUBLIC.
+Use the hosting platform's encrypted environment-variable store. Rotate credentials after suspected exposure and document the rotation procedure.
+Validate required environment variables at startup and fail clearly if a required production secret is missing.
+4. CI/CD pipeline
+On pull request: install from lockfile, format check, lint, type check, unit tests, API contract tests, migration checks, dependency/security scan and build.
+On merge to main: deploy preview/staging, run smoke tests, require approval for production promotion.
+Production deployment: apply reviewed database migrations in a controlled step, deploy application, verify health and critical journeys, then enable scheduled jobs.
+Use immutable build artifacts where supported and keep a documented rollback procedure.
+Do not automatically run destructive database changes as part of an unreviewed deploy.
+5. Database and migrations
+All schema changes are versioned migrations committed to source control.
+Test migrations against a clean database and a copy of the previous schema before production.
+Use backward-compatible expand-and-contract changes for fields used by a running deployment.
+Back up database before high-risk migrations and verify restore capability regularly.
+Never edit a migration that has already been applied to shared or production environments; create a new corrective migration.
+6. Scheduled jobs and workers
+Jobs: source ingestion, stale-record checks, eligibility recalculation, match refresh, deadline reminders, weekly digest generation and delivery.
+Secure cron/webhook endpoints with a rotating secret or provider signature. Reject unauthenticated triggers.
+Persist job state, run IDs, attempt counts, next retry, errors and completion timestamps.
+Use idempotency keys and bounded retries with exponential backoff. Route repeated failures to a review queue.
+Set per-source concurrency and rate limits; honor provider policies.
+7. Monitoring and observability
+Track application availability, API latency/error rates, database connection/slow-query metrics, storage failures, worker queue depth and job success rate.
+Monitor source freshness, parser failures, verification backlog, duplicate ingestion, digest delivery, email bounces and push failures.
+Use structured logs with request/job IDs. Exclude secrets, full document contents and unnecessary personal information.
+Configure alerts for repeated 5xx errors, failed migrations, unusual auth failures, stale critical sources and digest pipeline failures.
+Provide a health endpoint that reveals operational status without exposing secrets or internal configuration.
+8. Backups, recovery and rollback
+Define database backup frequency and retention according to the hosting plan and data criticality.
+Confirm whether storage objects are included in backup; if not, implement a separate object backup or recovery plan.
+Perform periodic restore drills into an isolated environment and record recovery time and data-loss window.
+Rollback application code independently where possible. Database rollback may require a forward-fix migration rather than reversing destructive changes.
+Document incident roles, credential rotation, user communication and post-incident review.
+9. Production launch checklist
+Custom domain, HTTPS, DNS and security headers configured.
+Production secrets stored securely and validated; no secrets in repository or client bundle.
+Database migrations reviewed, applied and verified; RLS enabled on all relevant tables.
+Storage buckets private; signed URL flow and file restrictions tested.
+Email sender domain authenticated with SPF, DKIM and DMARC; unsubscribe works.
+Scheduled jobs secured, monitored and idempotent.
+Error monitoring, uptime checks, alerts and support contact configured.
+Backup and restore drill completed; rollback plan documented.
+Privacy notice, terms, data retention and deletion workflow reviewed before onboarding other users.
+10. Operational runbooks
+Failed ingestion: inspect source health and parser version; check access policy; pause source if prohibited; replay only after correction.
+Digest not sent: inspect schedule/timezone, consent, dedupe key, provider status and bounce suppression; safely retry if eligible.
+Credential exposure: revoke/rotate secret, redeploy, review access logs, assess affected data and document incident.
+Database migration failure: stop promotion, preserve logs, inspect partial state, restore or apply a reviewed corrective migration.
+Unexpected data access: disable affected endpoint or credential, preserve audit evidence, assess scope and follow incident response procedure.
+Document completion note
+This is a versioned baseline, not a substitute for validating provider terms, legal obligations, hosting limits or the current behavior of selected vendors. Review relevant sections whenever the product scope, data model, API contract or deployment stack changes.

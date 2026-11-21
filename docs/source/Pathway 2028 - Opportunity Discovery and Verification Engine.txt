@@ -1,0 +1,78 @@
+
+PATHWAY 2028
+Opportunity Discovery &amp; Verification Engine
+Source registry, ingestion, normalization, eligibility extraction and verification
+DOCUMENT CONTROL
+DETAIL
+Document
+09 – Opportunity Discovery &amp; Verification Engine
+Version
+1.0
+Date
+21 November 2026
+Status
+Implementation baseline – review alongside Project Scope, Architecture, UI/UX, Data Model and API Specification
+Product
+Pathway 2028 – study-abroad discovery and planning platform
+Document purpose
+Source registry, ingestion, normalization, eligibility extraction and verification. This document translates the agreed product direction into implementable requirements, controls and acceptance criteria. Where implementation choices change, update this document and record the decision.
+
+1. Scope and discovery principles
+Discover scholarships, exchanges, summer camps, research programs, competitions, volunteering, internships, IT experiences, leadership programs and other relevant pre-university opportunities worldwide.
+University discovery is a separate catalogue and follows university-country preferences. Global opportunities are not filtered by the university country exclusion list.
+Use API/RSS first; use permitted web crawling as fallback. Respect provider terms, robots directives, rate limits and technical access restrictions.
+Discovery and verification are different states: an automatically discovered listing can be shown as unverified/needs review if the product policy allows it.
+2. Source registry
+Store source_id, provider_name, source_type, canonical_url, country, language, officiality, access_method, terms_url, robots_policy, polling_interval, enabled_state, last_success_at and last_error.
+Source types: official provider page, government portal, university page, scholarship database, RSS feed, API, trusted aggregator and community lead.
+Record whether the source is primary/official, secondary or discovery-only. Only authoritative evidence should establish critical requirements.
+Maintain contact/ownership notes and an escalation path for sources that change or prohibit automated access.
+3. Ingestion pipeline
+Schedule source checks based on urgency and source behavior. Near-deadline records may be checked more frequently, within permitted limits.
+Fetch → parse → extract candidate records → normalize → deduplicate → validate → attach evidence → classify confidence → publish or queue for review.
+Store raw response metadata and content hashes where permitted; avoid retaining unnecessary copies of copyrighted pages.
+Track ingestion run ID, source, start/end, records discovered/updated/unchanged/rejected, errors, rate-limit events and parser version.
+Use retries with exponential backoff and a dead-letter queue. Do not retry permanent access-denied or policy-prohibited requests indefinitely.
+4. Normalized opportunity schema
+Identity: title, provider, canonical URL, category, subcategory, country/region, delivery mode and language.
+Dates: application_open_at, deadline_at, program_start_at, program_end_at, timezone, date_precision and date_status.
+Eligibility: minimum/maximum age, age_reference_date, grade/year, citizenship, residence, school status, education level, prerequisites and restrictions.
+Costs: application_fee, program_fee, tuition, travel, accommodation, meals, insurance, stipend, currency, covered_components and cost_confidence.
+Application: required materials, stages, official application URL, contact, selection process and capacity where published.
+Operations: discovery source, evidence references, first_seen_at, last_checked_at, verification_status, confidence, record_version and status.
+5. Deduplication and change detection
+Use canonical URL, provider identifiers and normalized title/provider/date fingerprints as deduplication signals.
+Do not merge records solely because titles look similar; recurring annual programs may have separate cycles and deadlines.
+Keep version history for material changes to deadlines, eligibility, costs, dates and application links.
+Notify affected users when a saved opportunity has a material verified change; include old/new values and evidence.
+6. Verification workflow
+Statuses: discovered, needs_review, verified, rejected, expired, archived and source_unavailable.
+Verified means a human or explicitly approved verification process checked the material claims against an authoritative source and recorded evidence.
+Store verifier, verification timestamp, fields checked, source URL, evidence excerpt/hash, source publication/update date and next review date.
+Automatic extraction may propose values and evidence, but must not label a record verified unless the project's verification policy explicitly permits that process and its audit trail is complete.
+Contradictory official pages trigger needs_review; do not silently choose the most convenient value.
+7. Eligibility extraction and evaluation
+Extract rules into atomic conditions: citizenship, residence, age, grade, school year, education level, language, field, prior participation and other restrictions.
+Each condition stores source evidence, effective period, reference date, comparison operator and normalized value.
+Outcomes: Pass, Fail, Unknown, Not Applicable. Overall: eligible, ineligible, insufficient_data or needs_review.
+Age rules must specify whether age is measured at application deadline, program start, a fixed date or another provider-defined date.
+Do not infer Kosovo eligibility from a broad 'international students' phrase unless the provider's exact rules support it.
+8. Funding and cost classification
+Record coverage separately for tuition, mandatory fees, accommodation, meals, stipend, travel, insurance, books/equipment and application fee.
+Full ride: all defined essential study and living cost categories are covered according to the provider's terms; flag exclusions and caps.
+Full tuition: tuition covered but living and other costs may remain.
+Partial: some costs covered; unknown: insufficient evidence to classify.
+Store amount, currency, frequency, duration, cap, eligibility conditions and whether coverage is guaranteed or competitive.
+9. Ranking and relevance
+Apply hard eligibility filters first only when the relevant facts and rules are known. Unknown should remain visible with an uncertainty explanation.
+Rank by relevance to interests, age/grade fit, Kosovo citizenship/residence fit, timing, cost support, credibility, skill-building value and deadline feasibility.
+Expose reasons and gaps; do not present the ranking as a selection probability.
+Allow user preferences to adjust categories, countries, cost limits, travel feasibility and notification thresholds.
+10. Monitoring and quality controls
+Monitor source availability, parsing success, stale records, duplicate rate, deadline extraction errors and verification backlog.
+Set freshness targets by record type and deadline proximity; show last-checked timestamps to users.
+Regression-test parsers against saved fixtures and known annual program cycles.
+Provide a manual correction path and audit history for every material field.
+Escalate source changes that affect a saved user's eligibility or application timeline.
+Document completion note
+This is a versioned baseline, not a substitute for validating provider terms, legal obligations, hosting limits or the current behavior of selected vendors. Review relevant sections whenever the product scope, data model, API contract or deployment stack changes.

@@ -1,0 +1,75 @@
+
+PATHWAY 2028
+Notification &amp; Weekly Digest Specification
+Sunday recap, email, web push, in-app alerts and user controls
+DOCUMENT CONTROL
+DETAIL
+Document
+10 – Notification &amp; Weekly Digest Specification
+Version
+1.0
+Date
+21 November 2026
+Status
+Implementation baseline – review alongside Project Scope, Architecture, UI/UX, Data Model and API Specification
+Product
+Pathway 2028 – study-abroad discovery and planning platform
+Document purpose
+Sunday recap, email, web push, in-app alerts and user controls. This document translates the agreed product direction into implementable requirements, controls and acceptance criteria. Where implementation choices change, update this document and record the decision.
+
+1. Purpose
+Deliver a useful weekly Sunday recap of new and changed opportunities, scholarship updates, relevant university funding and upcoming application deadlines.
+Use Europe/Pristina as the initial timezone default, but allow the user to change timezone, delivery day and delivery time.
+Email is the reliable baseline. Web push is optional and requires browser permission; in-app notifications are available when signed in.
+2. Notification channels
+Email: primary digest and critical deadline/change notices. Use a reputable transactional email provider, verified sender domain and unsubscribe handling.
+Web push: opt-in alerts through a PWA service worker. Permission must be requested only after explaining the benefit; denial must not block the app.
+In-app: notification centre with unread state, category, deep link and created timestamp.
+Never assume browser push permission or email consent. Record channel consent and changes.
+3. Weekly digest contents
+New opportunities matching profile and preferences, grouped by category and country.
+Verified changes to saved opportunities, especially deadlines, age/grade rules, cost or application URLs.
+Upcoming deadlines in the next 7, 14 and 30 days, with exact local dates and source links.
+Scholarships and university funding updates relevant to English-taught undergraduate entry and target intake.
+Preparation recommendations: one or two practical next steps based on current profile gaps and timeline.
+Short status summary of saved items and application tasks; avoid overwhelming the student with low-value notices.
+4. Scheduling and generation
+Generate the digest once per user per weekly period using the user's timezone and configured local schedule.
+Use an idempotency key composed from user ID, digest period and template version to prevent duplicates.
+Snapshot the candidate records and evidence at generation time so the digest is reproducible.
+Preview the digest in-app before first activation and allow test-send.
+Handle daylight-saving transitions using timezone-aware scheduling, not fixed UTC offsets.
+5. User preferences
+Enable/disable weekly digest independently for email and push.
+Choose digest day/time, timezone, language (English/Albanian), category filters and minimum relevance threshold.
+Set quiet hours and critical-alert preferences.
+Provide pause/resume, unsubscribe and notification history.
+Changes take effect promptly and are respected by queued jobs where possible.
+6. Triggered notifications
+New high-relevance verified opportunity: send only if it meets the user's notification threshold.
+Saved-item deadline changed: send a high-priority notice with old/new dates and evidence.
+Eligibility changed due to a profile or provider-rule update: explain what changed and why.
+Application task due soon: reminder based on user-configured lead time.
+Source unavailable or listing expired: show a status update without implying the opportunity is still open.
+7. Content and accessibility
+Subject lines should be clear and non-alarmist. Include the opportunity title, deadline and action where appropriate.
+Every factual summary links to the official source and the platform detail page.
+Use plain-language Albanian or English selected by the user; preserve official names and source wording.
+Design for mobile reading, readable typography, descriptive links and meaningful text alternatives.
+Do not include sensitive profile details or document names in email subject lines or push previews.
+8. Deliverability and reliability
+Configure SPF, DKIM and DMARC for the sending domain; monitor bounce, complaint and delivery rates.
+Use retry with backoff for transient provider errors; do not retry permanent bounces indefinitely.
+Store provider message IDs and delivery states; never store email provider secrets in client code.
+Support unsubscribe tokens and suppress future marketing-style digest sends after opt-out.
+Deduplicate by event and recipient; retain enough audit metadata to diagnose delivery issues.
+9. Acceptance tests
+One user receives at most one digest for a given weekly period and template version.
+Sunday schedule follows Europe/Pristina timezone and daylight-saving changes.
+Disabling email prevents future email digest sends while in-app notifications continue if enabled.
+Push permission denial does not block use of the platform.
+Every listed opportunity has a working detail link and official evidence link.
+Expired or unverified records are labelled accurately.
+Unsubscribe and pause actions are reflected in queued and future sends.
+Document completion note
+This is a versioned baseline, not a substitute for validating provider terms, legal obligations, hosting limits or the current behavior of selected vendors. Review relevant sections whenever the product scope, data model, API contract or deployment stack changes.

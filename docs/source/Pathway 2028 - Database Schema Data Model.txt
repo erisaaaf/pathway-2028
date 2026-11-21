@@ -1,0 +1,501 @@
+
+PATHWAY 2028
+Database Schema&amp; Data Model
+Document 04  |  Technical Specification
+DOCUMENT CONTROL
+DETAIL
+Version
+1.0
+Date
+15 November 2026
+Status
+Proposed baseline for implementation
+Product
+Pathway 2028 – study-abroad discovery and planning platform
+Primary users
+Students applying for undergraduate study and pre-university opportunities
+Initial target
+Fall 2028 undergraduate entry
+Database direction
+PostgreSQL via Supabase; relational model with JSONB only for flexible source payloads
+
+Purpose
+This document defines the first implementation-ready data model for Pathway 2028. It translates the product scope, system architecture and UI/UX specification into entities, relationships, constraints, indexes, access rules and data lifecycle requirements.
+Design principles
+Store structured facts relationally; use JSONB only where source formats are genuinely variable.
+Keep the original source evidence and the normalized record so important claims can be audited.
+Separate eligibility from recommendation ranking: a high match score must never override a failed requirement.
+Represent unknown information as unknown, not as false or as an assumed value.
+Keep student profile and application data private by default using Supabase Row Level Security (RLS).
+Design for multiple users from the beginning, even if the first deployment serves one student.
+
+1. Scope and assumptions
+The schema supports the following product areas:
+Student accounts, profiles, preferences, education history, achievements and language skills.
+Universities, campuses, academic programs and program structures (major, minor, concentration, double major and electives).
+Scholarships and funding components, including full-ride, full-tuition and partial awards.
+Pre-university opportunities worldwide: summer schools, exchanges, internships, STEM/aerospace programmes, competitions, research, leadership and certifications.
+Official source registry, ingestion runs, evidence snapshots, verification decisions and change history.
+Eligibility evaluation, personalized matching, saved items, application tracking, tasks, documents and roadmap milestones.
+Notifications, weekly reports, AI assistant conversations and auditable user actions.
+Initial product rules
+Rule
+Data-model implication
+University discovery excludes US institutions
+A configurable discovery policy/filter; do not globally block US records because worldwide opportunities may be located there.
+Pre-university opportunities are worldwide
+Opportunity country is independent from university search policy.
+Instruction language for university study is English
+Store language as a structured many-to-many attribute and filter university programs accordingly.
+Funding priority is full ride, then full tuition
+Store award coverage by component; do not rely on a single vague scholarship label.
+Automatic discovery plus verification
+A discovered record can exist before it is verified; verification is a separate, versioned process.
+English and Albanian interface
+Store user language preference; translate UI labels, not official source evidence.
+Fall 2028 is the initial target
+Store target intake as user-editable profile data rather than hardcoding it into program records.
+
+2. Logical domain model
+The system is organized into domains. Each domain owns its tables and exposes application-level services; foreign keys may connect domains inside the same PostgreSQL database.
+Domain
+Core entities
+Purpose
+Identity &amp; profile
+users, student_profiles, user_preferences, education_records, profile_items, language_skills
+Who the student is and what they are looking for.
+Academic catalogue
+countries, universities, campuses, academic_programs, program_components, program_languages
+Where and what the student can study.
+Funding
+scholarships, scholarship_coverage, scholarship_eligibility_rules
+What funding exists and what costs it covers.
+Opportunities
+opportunities, opportunity_categories, opportunity_eligibility_rules
+Experiences that strengthen the student profile.
+Sources &amp; trust
+sources, source_checks, source_evidence, verification_records, ingestion_runs
+Where information came from and how trustworthy/current it is.
+Personalization
+eligibility_evaluations, match_results, saved_items
+Whether the student qualifies and how relevant an item is.
+Application workflow
+applications, application_tasks, documents, roadmap_milestones
+Track preparation and progress.
+Engagement
+notifications, weekly_reports, assistant_conversations, assistant_messages, audit_events
+Keep the student informed and provide traceability.
+
+3. Entity relationship overview
+High-level relationships (not every supporting lookup table is shown):
+Parent
+Relationship
+Child / dependent
+auth.users
+1 : 1
+student_profiles
+student_profiles
+1 : 1
+user_preferences
+student_profiles
+1 : many
+education_records, profile_items, language_skills
+universities
+1 : many
+campuses, academic_programs
+academic_programs
+1 : many
+program_components, program_languages
+scholarships
+1 : many
+scholarship_coverage, scholarship_eligibility_rules
+opportunities
+1 : many
+opportunity_eligibility_rules
+sources
+1 : many
+source_checks, source_evidence
+academic_programs / scholarships / opportunities
+1 : many
+source_evidence and verification_records
+student_profiles + target item
+1 : many
+eligibility_evaluations, match_results, saved_items
+student_profiles
+1 : many
+applications, roadmap_milestones, notifications, weekly_reports
+applications
+1 : many
+application_tasks; optional links to documents
+student_profiles
+1 : many
+assistant_conversations; each conversation has assistant_messages
+
+Polymorphic references (for example, a saved item that can point to a program, scholarship or opportunity) should use an explicit item_type + item_id pair with application-level validation, or separate nullable foreign keys with a CHECK constraint. Do not use an unconstrained polymorphic reference if referential integrity can be preserved.
+4. Core table specifications
+4.1 Identity and student profile
+Table
+Important columns
+Notes / constraints
+student_profiles
+id UUID PK (= auth.users.id); display_name; date_of_birth; citizenship_country_id; residence_country_id; current_grade; school_name; expected_graduation_date; target_intake; target_year; profile_visibility
+One row per account. Sensitive profile fields private. Do not expose date of birth publicly.
+user_preferences
+user_id UUID PK/FK; interface_language; timezone; preferred_study_language; preferred_countries; excluded_university_countries; funding_priority; preferred_fields; notification_preferences JSONB
+Defaults: English UI, Europe/Pristina timezone, English-taught university programs. User can edit all preferences.
+education_records
+id; user_id; institution_name; country_id; level; start_date; end_date; current_flag; grading_scale; average_value; expected_completion
+Allow multiple records; do not assume grading scales are comparable.
+profile_items
+id; user_id; item_type; title; description; issuer; start_date; end_date; evidence_document_id; visibility; created_at
+For projects, work, volunteering, competitions, awards, certificates and leadership.
+language_skills
+id; user_id; language_code; proficiency_framework; proficiency_level; certificate_name; score; test_date; expiry_date
+Support CEFR and test-specific scales without converting scores automatically.
+
+Implementation note: link the profile to Supabase Auth using the authenticated user UUID. Avoid duplicating credentials or storing passwords in application tables.
+4.2 University and academic catalogue
+Table
+Important columns
+Notes / constraints
+countries
+id; iso2; iso3; name; region
+ISO country codes; unique iso2.
+universities
+id; name; slug; country_id; website_url; admissions_url; institution_type; public_flag; active_flag
+Unique slug; canonical official website where available.
+campuses
+id; university_id; name; city; address; country_id; website_url
+A university can have multiple campuses.
+academic_programs
+id; university_id; campus_id; title; degree_level; field_id; description; duration_months; start_intake; application_url; tuition_amount; tuition_currency; tuition_period; instruction_mode; status
+Undergraduate records must be distinguishable from graduate programs. Tuition is nullable if not confirmed.
+program_languages
+id; program_id; language_code; instruction_level; primary_instruction_flag
+Use language codes; English-only filter should use confirmed instruction language.
+program_components
+id; program_id; component_type; subject_area; title; formal_availability; notes
+component_type: major, minor, concentration, double_major, elective, track. Record whether formally offered or only a possible elective.
+fields_of_study
+id; parent_id; code; name
+Hierarchical taxonomy: computer science, computer engineering, aerospace engineering, AI, cybersecurity, etc.
+
+Important: a user's interest in a combination such as Computer Science + Aerospace Engineering is a search preference, not proof that a university offers a formal double major. Store verified program components separately from user search combinations.
+4.3 Scholarships and funding
+Table
+Important columns
+Notes / constraints
+scholarships
+id; provider_name; title; description; country_id; eligible_university_id; eligible_program_id; degree_level; award_type; application_url; opens_at; deadline_at; academic_year; renewable_flag; renewal_conditions; status
+Award type examples: full_ride, full_tuition, partial, stipend_only, other.
+scholarship_coverage
+id; scholarship_id; cost_component; coverage_type; coverage_value; currency; coverage_notes
+Components: tuition, mandatory_fees, accommodation, meals, living_stipend, travel, insurance, books. Coverage type: full, fixed_amount, percentage, not_covered, unknown.
+scholarship_eligibility_rules
+id; scholarship_id; rule_type; operator; rule_value JSONB; required_flag; source_evidence_id
+Machine-readable where possible; keep human-readable explanation and evidence.
+scholarship_program_links
+scholarship_id; program_id; relationship_type
+Use when an award is linked to multiple eligible programs.
+
+Funding classification
+Full ride: tuition plus the relevant living and study costs are covered. The exact components must be listed; the label alone is not sufficient.
+Full tuition: tuition is covered, but living costs, accommodation, travel or other fees may remain the student's responsibility.
+Partial: only some tuition or cost components are covered.
+Unknown: coverage cannot yet be established from reliable evidence.
+A scholarship should not be labelled full ride if the coverage table does not support that conclusion. Store coverage by academic year where the award changes over time.
+4.4 Opportunities
+Table
+Important columns
+Notes / constraints
+opportunities
+id; title; provider_name; category_id; description; country_id; location_text; delivery_mode; age_min; age_max; grade_min; grade_max; citizenship_rules JSONB; cost_amount; cost_currency; funding_type; opens_at; deadline_at; start_date; end_date; application_url; status
+Worldwide opportunities; US locations allowed. Age and grade boundaries must be explicit where known.
+opportunity_categories
+id; parent_id; code; name
+Examples: summer_school, exchange, internship, STEM, aerospace, competition, research, leadership, certification.
+opportunity_eligibility_rules
+id; opportunity_id; rule_type; operator; rule_value JSONB; required_flag; source_evidence_id
+Support citizenship, residence, age, grade, school status, language and prior experience.
+
+4.5 Sources, evidence and verification
+Table
+Important columns
+Notes / constraints
+sources
+id; name; domain; base_url; source_type; authority_level; country_id; terms_url; robots_policy_checked_at; active_flag; preferred_method
+Official university, government, scholarship provider, trusted organization, secondary source.
+source_checks
+id; source_id; checked_at; http_status; access_method; robots_allowed; terms_review_status; result_summary
+Track permitted access. No login, CAPTCHA, paywall or access-control bypass.
+ingestion_runs
+id; source_id; started_at; finished_at; status; records_found; records_created; records_updated; error_summary
+Operational log for scheduled discovery.
+source_evidence
+id; source_id; item_type; item_id; source_url; page_title; captured_at; published_at; content_hash; extracted_text_excerpt; raw_payload JSONB; evidence_type
+Preserve enough evidence to explain claims; store raw data only where lawful and necessary.
+verification_records
+id; item_type; item_id; status; checked_at; checked_by; verification_method; confidence; notes; source_evidence_id; supersedes_id
+Statuses: verified, unverified, needs_review, expired, updated. Versioned decisions.
+item_change_log
+id; item_type; item_id; field_name; old_value JSONB; new_value JSONB; changed_at; change_source; evidence_id
+Record material changes such as deadlines, eligibility and award coverage.
+
+Verification policy
+Verified means the material claim is supported by an authoritative source, preferably the official provider or institution.
+Unverified means discovered but not yet adequately checked.
+Needs review means evidence conflicts, is incomplete, or requires human judgement.
+Expired means the opportunity or deadline is no longer current; retain it for history but exclude it from active recommendations.
+Updated means a material change has been detected; re-run eligibility and matching after the record is reconciled.
+A third-party listing alone must not promote a claim to Verified when an official source is available or required.
+4.6 Eligibility, matching and saved items
+Table
+Important columns
+Notes / constraints
+eligibility_evaluations
+id; user_id; item_type; item_id; evaluated_at; outcome; rules_checked JSONB; passed_rules JSONB; failed_rules JSONB; unknown_rules JSONB; explanation; profile_version
+Outcome: eligible, ineligible, needs_review, insufficient_data. Unknown is not a pass.
+match_results
+id; user_id; item_type; item_id; calculated_at; score; score_version; positive_factors JSONB; gaps JSONB; explanation
+Relevance score is separate from eligibility. Never use score to imply qualification.
+saved_items
+id; user_id; item_type; item_id; saved_at; user_notes; priority; status
+One saved record per user and target item; enforce uniqueness at application level or with type-specific relations.
+
+Eligibility must be rule-based and explainable. If the student's citizenship, age, grade, language level or graduation date is missing, the corresponding rule result should be Unknown rather than assumed satisfied.
+4.7 Applications, documents and roadmap
+Table
+Important columns
+Notes / constraints
+applications
+id; user_id; item_type; item_id; application_name; status; planned_submission_date; submitted_at; portal_url; notes; created_at; updated_at
+Statuses: discovered, interested, planning, preparing, submitted, under_review, interview, accepted, rejected, waitlisted, withdrawn.
+application_tasks
+id; application_id; title; description; due_at; status; task_type; sort_order; completed_at
+Examples: essay, recommendation, transcript, language test, portfolio, form.
+documents
+id; user_id; storage_path; original_filename; mime_type; file_size; document_type; issue_date; expiry_date; visibility; created_at
+Private Supabase Storage bucket; database stores metadata, not public file URLs.
+application_documents
+application_id; document_id; purpose; added_at
+Many-to-many relationship.
+roadmap_milestones
+id; user_id; title; description; category; target_date; status; linked_application_id; sort_order; completed_at
+Personal timeline; editable by student and optionally suggested by assistant.
+weekly_reports
+id; user_id; week_start; week_end; generated_at; summary JSONB; read_at; delivery_status
+One report per user/week; include source links and deadlines.
+
+Document privacy
+Use a private storage bucket with per-user folder prefixes and RLS-backed metadata access.
+Issue short-lived signed URLs only after authorization checks.
+Do not expose passports, transcripts, certificates or recommendation letters in public links.
+Keep document access logs where appropriate and support user-initiated deletion.
+4.8 Notifications and AI assistant
+Table
+Important columns
+Notes / constraints
+notifications
+id; user_id; type; title; body; target_type; target_id; channel; scheduled_at; sent_at; read_at; delivery_status; dedupe_key
+Channels: in_app, email, web_push. Unique dedupe_key per user where applicable.
+notification_preferences
+user_id; email_enabled; push_enabled; deadline_alerts; weekly_summary; opportunity_alerts; quiet_hours JSONB
+Respect user timezone and quiet hours.
+assistant_conversations
+id; user_id; title; created_at; updated_at; language_code
+Private conversation history.
+assistant_messages
+id; conversation_id; role; content; created_at; model_metadata JSONB; safety_metadata JSONB
+Store concise operational metadata; avoid unnecessary sensitive inference.
+assistant_message_sources
+message_id; source_evidence_id; citation_label; quoted_claim
+Connect assistant claims to evidence used to generate them.
+audit_events
+id; actor_user_id; action; entity_type; entity_id; occurred_at; metadata JSONB
+Record important security-sensitive actions and administrative changes.
+
+5. Enumerations and controlled values
+Field
+Allowed values / examples
+verification_status
+unverified, verified, needs_review, expired, updated
+eligibility_outcome
+eligible, ineligible, needs_review, insufficient_data
+rule_result
+pass, fail, unknown, not_applicable
+funding_type
+full_ride, full_tuition, partial, stipend_only, fee_waiver, other, unknown
+coverage_type
+full, fixed_amount, percentage, not_covered, unknown
+application_status
+discovered, interested, planning, preparing, submitted, under_review, interview, accepted, rejected, waitlisted, withdrawn
+delivery_mode
+in_person, online, hybrid, unknown
+source_type
+government, university, scholarship_provider, international_organization, nonprofit, employer, secondary_listing, other
+source_authority
+official_primary, official_partner, trusted_secondary, community, unknown
+language_code
+BCP-47 language tags where appropriate (e.g. en, sq, de)
+
+6. Data integrity and validation rules
+Use UUID primary keys for application-owned records; use ISO codes for country and language references.
+Use NOT NULL only for facts required to create a valid record. Unknown deadlines, tuition and eligibility values must remain nullable.
+Use CHECK constraints for date ranges, non-negative monetary values, valid score ranges and mutually exclusive states.
+Use unique constraints for canonical URLs or provider identifiers where reliable; normalize URLs before comparison.
+Prevent duplicate opportunities by provider + canonical application URL or a normalized fingerprint, with manual review for uncertain matches.
+Store all timestamps as timestamptz in UTC; render in the user's selected timezone (default Europe/Pristina).
+Store money as numeric(12,2) plus ISO currency code; never add amounts in different currencies without explicit conversion data.
+Preserve the original deadline timezone when supplied by the provider; do not silently interpret date-only deadlines as local midnight.
+Use soft deletion only where history or auditability requires it; otherwise support permanent user-requested deletion subject to legal obligations.
+Maintain created_at and updated_at on mutable entities; use immutable evidence and verification history for auditability.
+7. Indexing and query strategy
+Area
+Recommended indexes
+Student-owned data
+B-tree on user_id; composite (user_id, status) for applications/tasks/notifications.
+Deadlines
+B-tree on deadline_at and status for active scholarships/opportunities; partial indexes for non-expired records.
+Catalogue filters
+B-tree on country_id, university_id, degree_level, field_id, duration_months, status.
+Search
+PostgreSQL full-text search over title, provider, description and normalized keywords; add trigram indexes for fuzzy names if needed.
+Source and verification
+B-tree on source_id, checked_at, item_type + item_id; index content_hash for duplicate detection.
+Personalized results
+Composite (user_id, calculated_at DESC) on match_results; index item_type + item_id.
+JSONB
+Add GIN indexes only for JSONB fields that are frequently queried; avoid indexing every flexible payload.
+
+Start with PostgreSQL full-text search and ordinary indexes. Introduce vector search only if measured retrieval quality requires semantic matching beyond structured filters and text search.
+8. Row Level Security and authorization
+Enable RLS on every table containing user-owned or sensitive data. The database policy must be the final access-control boundary; hiding UI controls is not sufficient.
+Data category
+Access policy
+Student profile, preferences, education and profile items
+Authenticated owner can SELECT/INSERT/UPDATE/DELETE their own rows.
+Applications, tasks, roadmap, saved items and notifications
+Owner-only access; service role only for authorized background jobs.
+Documents metadata and storage objects
+Owner-only access; storage policies must verify the authenticated user folder prefix.
+Assistant conversations and messages
+Owner-only access; background AI service may access only the active user's authorized context.
+Public catalogue records
+Read-only for authenticated users or public pages as product policy allows; writes restricted to ingestion/admin roles.
+Sources, evidence and verification history
+Read access according to product policy; writes restricted to ingestion and authorized verification roles.
+Audit events
+No direct client writes for security events; restricted server-side insert and administrative read.
+
+Never expose the Supabase service-role key in browser code. Server actions and API routes must validate the current user and authorize the requested record before accessing privileged data.
+9. Data ingestion and update lifecycle
+Register a source with its authority level, domain, terms URL and permitted access method.
+Check source access policy and record the check. Prefer official APIs and RSS feeds; use permitted crawling only as fallback.
+Fetch and extract candidate records; preserve source URL, capture time and content hash.
+Normalize fields into the canonical university, program, scholarship or opportunity schema.
+Deduplicate against existing records; uncertain matches enter Needs Review.
+Attach source evidence to each important claim, especially eligibility, deadline, tuition and funding coverage.
+Run verification rules and assign a status. A discovered item remains Unverified until sufficient authoritative evidence is checked.
+Recalculate eligibility and match results for affected users when a material field changes.
+Notify users only when a meaningful change or relevant new opportunity is detected; deduplicate notifications.
+Mark past opportunities Expired while retaining historical records and application history.
+The ingestion system must respect robots.txt, website terms, rate limits and access restrictions. It must not bypass logins, CAPTCHAs, paywalls or technical access controls.
+10. Example query patterns
+10.1 Find English-taught undergraduate programs
+Filter programs by degree level = undergraduate, confirmed English instruction, active status and permitted university countries. Apply the user's university-country exclusions at query time; do not apply them to the opportunities catalogue.
+10.2 Prioritize full-ride funding
+Rank scholarships using normalized coverage components. Full ride requires evidence of tuition plus relevant living-cost coverage; full tuition is a separate category. Missing coverage remains Unknown and should not be promoted to full ride.
+10.3 Find opportunities for a Kosovo-based high-school student
+Evaluate citizenship, residence, age on the provider's specified reference date, current grade, graduation timing, language and cost. Each rule returns Pass, Fail, Unknown or Not Applicable, with a source-evidence link.
+10.4 Trigger a weekly report
+For each opted-in user, summarize newly discovered relevant items, verified deadline changes, upcoming application tasks, profile gaps and suggested next actions. Use the user's timezone and a configurable weekly delivery schedule (default Sunday).
+11. Seed data and configuration
+Recommended initial seed/configuration:
+Country and language reference data (ISO country codes and supported UI languages English/Albanian).
+Study field taxonomy including Computer Science, Computer Engineering, Aerospace Engineering, Artificial Intelligence, Cybersecurity and Data Science.
+Opportunity category taxonomy covering summer schools, exchanges, internships, STEM/aerospace, competitions, research, leadership and certifications.
+Controlled enums and verification status definitions.
+Default profile target intake: Fall 2028, editable by each user.
+Default timezone: Europe/Pristina, editable by each user.
+Default university discovery policy: exclude United States; opportunity discovery remains worldwide.
+12. Migration and implementation sequence
+Phase
+Build order
+Acceptance checkpoint
+M1 – Foundation
+countries, fields_of_study, auth-linked student_profiles, user_preferences
+A user can create and edit a private profile; RLS tests pass.
+M2 – Catalogue
+universities, campuses, academic_programs, program_components, program_languages
+Admin/ingestion can create catalogue records; users can filter English undergraduate programs.
+M3 – Opportunities &amp; funding
+scholarships, scholarship_coverage, opportunities, eligibility rules
+Funding coverage is component-based; opportunity records support age/grade/citizenship.
+M4 – Trust layer
+sources, source_checks, ingestion_runs, source_evidence, verification_records, item_change_log
+Every verified claim has traceable authoritative evidence.
+M5 – Personalization
+eligibility_evaluations, match_results, saved_items
+Eligibility and relevance are separate, explainable outputs.
+M6 – Student workflow
+applications, tasks, documents, roadmap_milestones
+A student can track an application securely from discovery to outcome.
+M7 – Engagement
+notifications, weekly_reports, assistant tables, audit_events
+Sunday recap and notifications respect consent, timezone and RLS.
+
+13. Testing requirements
+RLS tests: User A cannot read or modify User B's profile, applications, documents, messages or notifications.
+Catalogue tests: a US university is excluded from university search by default while a US-based summer program can still appear in worldwide opportunity search.
+Funding tests: tuition-only coverage cannot be classified as full ride.
+Eligibility tests: unknown citizenship/age/grade facts produce Unknown, not Pass.
+Verification tests: third-party-only evidence cannot satisfy official verification policy.
+Change tests: changed deadline or eligibility evidence invalidates and recalculates affected eligibility and matches.
+Deduplication tests: equivalent URLs and repeated source records do not create duplicate active opportunities.
+Timezone tests: deadlines and Sunday reports render correctly for Europe/Pristina and user-selected timezones.
+Storage tests: private documents cannot be fetched without an authorized signed URL.
+AI grounding tests: assistant recommendations link to source evidence and clearly label uncertainty.
+14. Open decisions before production
+Decision
+Recommended starting point
+When to revisit
+Background job / queue provider
+Choose after a short reliability and cost spike; keep jobs provider-agnostic.
+Before implementing large-scale source monitoring.
+Search engine
+PostgreSQL full-text + trigram initially.
+When catalogue size or search quality justifies a dedicated service.
+Vector embeddings
+Do not require for MVP.
+After evaluating real semantic-search failure cases.
+Multi-user roles
+Student, admin/editor and background service roles.
+Before inviting external students or moderators.
+Retention policy
+Define retention for raw source payloads, assistant history and uploaded documents.
+Before public launch and privacy review.
+Age and child-data safeguards
+Minimize collection; provide clear consent, privacy controls and appropriate guardian-related handling where legally required.
+Before onboarding minors beyond the initial private account.
+
+15. Definition of done
+The database foundation is ready for the next implementation phase when:
+All MVP tables and relationships are represented in version-controlled SQL migrations.
+Primary keys, foreign keys, unique constraints, CHECK constraints and essential indexes are implemented.
+RLS is enabled and automated tests demonstrate cross-user isolation.
+The source evidence and verification model can explain why a record is marked Verified.
+Funding coverage can distinguish full ride, full tuition and partial awards without relying on labels alone.
+Eligibility outcomes preserve Unknown and show the evidence behind each rule.
+The data model supports English/Albanian UI, Fall 2028 target intake and user-editable preferences.
+The university exclusion policy does not accidentally exclude US-based pre-university opportunities.
+A migration rollback/recovery approach and development seed dataset are documented.
+Appendix A – Naming conventions
+Use snake_case for table and column names; plural table names are acceptable if applied consistently.
+Use id as the UUID primary key for most tables; use user_id for the auth.users foreign key.
+Use created_at and updated_at timestamptz for mutable records; captured_at/checked_at for evidence events.
+Use *_country_id for country foreign keys and *_url for canonical URLs.
+Use explicit *_amount and *_currency columns for money.
+Use JSONB for source payloads, rule parameters and flexible report metadata—not as a substitute for core relational columns.
+Appendix B – Relationship and integrity notes
+Where a table references one of several entity types (program, scholarship or opportunity), use a common catalogue_items supertable only if it simplifies referential integrity and shared workflows. Otherwise, use type-specific join tables. The MVP should favor explicit constraints over clever polymorphic shortcuts.
+All schema changes should be delivered as reviewed SQL migrations. Generated types should be refreshed after migrations, and RLS policies should be tested as part of CI before deployment.
