@@ -6,9 +6,9 @@ export default {
     extend: {
       colors: {
         navy: { 950: "#0B1730", 900: "#10213F", 800: "#1A2F55", 700: "#27406B" },
-        ink: { DEFAULT: "#1B2433", muted: "#5B6678", faint: "#8A93A3" },
+        ink: { DEFAULT: "#1B2433", muted: "#5B6678", faint: "#687082" },
         paper: { DEFAULT: "#F7F8FA", card: "#FFFFFF", line: "#E3E7EE" },
-        brand: { DEFAULT: "#2F6FDE", dark: "#2459B8", soft: "#E8F0FD" },
+        brand: { DEFAULT: "#2A63CC", dark: "#2459B8", soft: "#E8F0FD" },
         accent: { DEFAULT: "#E08A1E", soft: "#FCF1E1" },
         ok: { DEFAULT: "#1E7F4F", soft: "#E5F4EC" },
         warn: { DEFAULT: "#9A6400", soft: "#FDF3DC" },

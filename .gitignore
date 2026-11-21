@@ -7,3 +7,6 @@ node_modules
 next-env.d.ts
 supabase/.temp
 coverage
+test-results
+playwright-report
+.supabase-status.tmp

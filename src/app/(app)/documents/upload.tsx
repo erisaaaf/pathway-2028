@@ -47,7 +47,7 @@ export function UploadForm({ t }: { t: Dictionary }) {
         }
       }}
     >
-      <Field label={t.documents.upload} htmlFor="file" hint={t.documents.limits}>
+      <Field label={t.documents.chooseFile} htmlFor="file" hint={t.documents.limits}>
         <input id="file" name="file" type="file" accept={ACCEPT} required className={`${inputClass} py-2`} />
       </Field>
       <Field label={t.documents.type} htmlFor="dtype">

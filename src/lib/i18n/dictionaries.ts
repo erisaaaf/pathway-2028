@@ -1,6 +1,7 @@
 // UI strings only. Official names, source excerpts and eligibility wording are never translated.
 export const en = {
   app: { name: "Pathway 2028", tagline: "Your study-abroad journey, organized and verified." },
+  pwa: { update: "A new version of Pathway 2028 is available.", refresh: "Refresh", offline: "You are offline. Showing what is available; live data may be out of date." },
   nav: {
     dashboard: "Dashboard", universities: "Universities", scholarships: "Scholarships", opportunities: "Opportunities",
     saved: "Saved", applications: "Applications", roadmap: "My Roadmap", assistant: "AI Assistant", documents: "Documents",
@@ -72,7 +73,7 @@ export const en = {
     complete: "Mark done", postpone: "Postpone 2 weeks", progress: "{done} of {total} milestones completed", empty: "No milestones yet. Accept suggestions or add your own.",
   },
   documents: {
-    title: "Documents", subtitle: "Private files — only you can access them.", upload: "Upload document", type: "Type", size: "Size", uploaded: "Uploaded",
+    title: "Documents", subtitle: "Private files — only you can access them.", upload: "Upload document", chooseFile: "Choose file", type: "Type", size: "Size", uploaded: "Uploaded",
     download: "Download", empty: "No documents yet.", limits: "PDF, PNG, JPG, DOCX or TXT, up to 10 MB.", uploadFailed: "Upload failed. Your form was kept — try again.",
     types: { cv: "CV", transcript: "Transcript", certificate: "Certificate", toefl: "TOEFL result", recommendation: "Recommendation letter", motivation_letter: "Motivation letter", essay: "Essay", passport_related: "Passport-related", other: "Other" },
   },
@@ -119,6 +120,7 @@ export type Dictionary = typeof en;
 
 export const sq: Dictionary = {
   app: { name: "Pathway 2028", tagline: "Rruga jote drejt studimeve jashtë, e organizuar dhe e verifikuar." },
+  pwa: { update: "Një version i ri i Pathway 2028 është në dispozicion.", refresh: "Rifresko", offline: "Je offline. Po shfaqet ajo që është në dispozicion; të dhënat mund të jenë të vjetruara." },
   nav: {
     dashboard: "Paneli", universities: "Universitetet", scholarships: "Bursat", opportunities: "Mundësitë", saved: "Të ruajturat",
     applications: "Aplikimet", roadmap: "Plani im", assistant: "Asistenti AI", documents: "Dokumentet", notifications: "Njoftimet", profile: "Profili",
@@ -184,7 +186,7 @@ export const sq: Dictionary = {
     complete: "Shëno si të kryer", postpone: "Shtyje 2 javë", progress: "{done} nga {total} hapa të përfunduar", empty: "Ende nuk ka hapa. Prano sugjerimet ose shto tëndët.",
   },
   documents: {
-    title: "Dokumentet", subtitle: "Skedarë privatë — vetëm ti ke qasje.", upload: "Ngarko dokument", type: "Lloji", size: "Madhësia", uploaded: "Ngarkuar", download: "Shkarko",
+    title: "Dokumentet", subtitle: "Skedarë privatë — vetëm ti ke qasje.", upload: "Ngarko dokument", chooseFile: "Zgjidh skedarin", type: "Lloji", size: "Madhësia", uploaded: "Ngarkuar", download: "Shkarko",
     empty: "Ende nuk ka dokumente.", limits: "PDF, PNG, JPG, DOCX ose TXT, deri në 10 MB.", uploadFailed: "Ngarkimi dështoi. Formulari u ruajt — provo përsëri.",
     types: { cv: "CV", transcript: "Transkripta", certificate: "Certifikatë", toefl: "Rezultati TOEFL", recommendation: "Letër rekomandimi", motivation_letter: "Letër motivimi", essay: "Ese", passport_related: "Lidhur me pasaportën", other: "Tjetër" },
   },

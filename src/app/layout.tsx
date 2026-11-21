@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n";
+import { PwaManager } from "@/components/pwa";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   robots: { index: false, follow: false }, // private app
   appleWebApp: { capable: true, title: "Pathway 2028", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
 };
 
@@ -22,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} className={inter.variable}>
       <body className="bg-paper font-sans text-ink antialiased">
         {children}
-        <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}` }} />
+        <PwaManager labels={getDictionary(locale).pwa} />
       </body>
     </html>
   );
